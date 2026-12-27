@@ -458,6 +458,10 @@ export class GameScene extends Phaser.Scene {
       rafters.fillRect(0, 120, 1800, 12);
     }
 
+    // Crisp 8-bit pixel parallax backdrop per region
+    const bgKey = isCastle ? 'bg_day1_citadel' : this.chapterId === 'day3' ? 'bg_day3_workshop' : 'bg_day4_aurora';
+    this.add.tileSprite(GAME_WIDTH / 2, GAME_HEIGHT - 180, GAME_WIDTH, 360, bgKey).setScrollFactor(0.18).setDepth(2);
+
     // Parallax mountain / iceberg range
     const mt = this.add.graphics().setScrollFactor(0.2).setDepth(2);
     mt.fillStyle(isCastle ? 0x2a1f3f : 0x18304d, 0.85);

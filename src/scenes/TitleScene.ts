@@ -52,6 +52,7 @@ export class TitleScene extends Phaser.Scene {
 
     // Dynamic aurora ribbon layer
     this.auroraG = this.add.graphics();
+    this.add.image(GAME_WIDTH / 2, 468, 'bg_title');
 
     // Distant snow mountains
     const hills = this.add.graphics();

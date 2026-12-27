@@ -16,6 +16,7 @@ interface SkyItem {
 export class SleighScene extends Phaser.Scene {
   private sleigh!: Phaser.Physics.Arcade.Sprite;
   private skyBg!: Phaser.GameObjects.Graphics;
+  private horizonLayer!: Phaser.GameObjects.TileSprite;
   private sunOrb!: Phaser.GameObjects.Arc;
   private equatorLine?: Phaser.GameObjects.Container;
   private progressBar!: Phaser.GameObjects.Rectangle;
@@ -107,6 +108,7 @@ export class SleighScene extends Phaser.Scene {
     });
 
     this.skyBg = this.add.graphics().setDepth(0);
+    this.horizonLayer = this.add.tileSprite(GAME_WIDTH / 2, GAME_HEIGHT - 105, GAME_WIDTH, 240, 'bg_day2_horizon').setDepth(2);
     this.sunOrb = this.add.circle(GAME_WIDTH + 80, 190, 56, 0xfff3c4, 0.94).setDepth(1);
 
     // Stars fading out as we approach Antarctic Midnight Sun
@@ -264,6 +266,7 @@ export class SleighScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.drawSky(this.progress);
+    this.horizonLayer.tilePositionX += delta * 0.08;
     this.progressBar.scaleX = Phaser.Math.Clamp(this.progress, 0.01, 1);
 
     if (this.uiLocked || this.pausedByMenu || this.finished) return;

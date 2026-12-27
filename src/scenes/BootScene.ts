@@ -74,7 +74,16 @@ const PIXEL_ASSET_KEYS = [
   'tile_castle_cap',
   // FX particles
   'p_snow',
-  'p_spark'
+  'p_spark',
+  // High-Impact Pixel Parallax & UI Upgrades
+  'bg_day4_aurora',
+  'bg_day3_workshop',
+  'bg_day2_horizon',
+  'bg_day1_citadel',
+  'bg_title',
+  'bg_ending',
+  'ui_heart',
+  'ui_letter'
 ] as const;
 
 export class BootScene extends Phaser.Scene {
