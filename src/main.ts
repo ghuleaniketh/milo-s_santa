@@ -1,0 +1,49 @@
+import Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH, PHYSICS } from './config/constants';
+import { BootScene } from './scenes/BootScene';
+import { TitleScene } from './scenes/TitleScene';
+import { BedScene } from './scenes/BedScene';
+import { GameScene } from './scenes/GameScene';
+import { SleighScene } from './scenes/SleighScene';
+import { HudScene } from './scenes/HudScene';
+import { EndingScene } from './scenes/EndingScene';
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  parent: 'game-container',
+  width: GAME_WIDTH,
+  height: GAME_HEIGHT,
+  backgroundColor: '#0f1b33',
+  title: 'Postmark: South Pole',
+  version: '1.0.0',
+  banner: false,
+  disableContextMenu: true,
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH
+  },
+  render: {
+    pixelArt: true,
+    sdfShapes: true,
+    maxLights: 14
+  },
+  physics: {
+    default: 'arcade',
+    arcade: {
+      gravity: { x: 0, y: PHYSICS.GRAVITY_Y },
+      debug: false
+    }
+  },
+  input: {
+    activePointers: 3
+  },
+  scene: [BootScene, TitleScene, BedScene, GameScene, SleighScene, HudScene, EndingScene]
+};
+
+const game = new Phaser.Game(config);
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    game.destroy(true);
+  });
+}
