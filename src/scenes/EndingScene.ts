@@ -284,9 +284,8 @@ export class EndingScene extends Phaser.Scene {
     const c = this.add.container(GAME_WIDTH / 2, 260).setDepth(60);
     const card = this.add.rectangle(0, 0, 680, 236, 0xf7ebd2, 1).setRounded(18).setStrokeStyle(4, PALETTE.CRIMSON);
     const head = this.add.text(0, -76, 'MERRY CHRISTMAS — IT WAS… OR WASN’T A DREAM!', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '21px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '14px',
       color: '#c83546'
     }).setOrigin(0.5);
     const body = this.add.text(

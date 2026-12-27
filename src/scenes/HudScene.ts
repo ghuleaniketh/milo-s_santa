@@ -143,9 +143,8 @@ export class HudScene extends Phaser.Scene {
     const bossBg = this.add.rectangle(0, 0, 480, 26, 0x162238, 0.9).setRounded(10).setStrokeStyle(2.5, PALETTE.GOLD);
     this.bossBarFill = this.add.rectangle(-234, 0, 468, 16, 0xc83546).setOrigin(0, 0.5).setRounded(6);
     this.bossTitleText = this.add.text(0, -24, 'BLACK SANTA — DARK CHRISTMAS MAGIC', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '14px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '12px',
       color: '#ffcf70',
       stroke: '#14101c',
       strokeThickness: 4
@@ -154,9 +153,8 @@ export class HudScene extends Phaser.Scene {
 
     // Toast banner
     this.toastText = this.add.text(GAME_WIDTH / 2, 150, '', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '18px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '14px',
       color: '#f7ebd2',
       backgroundColor: 'rgba(200,53,70,0.92)',
       padding: { x: 18, y: 9 }
@@ -302,9 +300,8 @@ export class HudScene extends Phaser.Scene {
     const portrait = this.add.image(-404, line.portrait === 'dasher' ? 2 : 0, pKey).setScale(pKey === 'letter_glow' ? 1.35 : 0.92);
 
     const name = this.add.text(-334, -44, `${line.speaker.toUpperCase()}`, {
-      fontFamily: 'Georgia, serif',
-      fontSize: '20px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '16px',
       color: '#c83546'
     });
     const role = this.add.text(-334 + name.width + 14, -40, `·  ${line.role}`, {
@@ -375,9 +372,8 @@ export class HudScene extends Phaser.Scene {
       fontStyle: 'bold'
     });
     const title = this.add.text(-302, -136, this.letterFlipped ? 'BACK OF ENVELOPE — SEAL INSPECTION' : entry.title, {
-      fontFamily: 'Georgia, serif',
-      fontSize: '23px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '18px',
       color: '#261d1d'
     });
     const contentText = this.add.text(-302, -84, this.letterFlipped && entry.backNote ? entry.backNote : entry.body, {

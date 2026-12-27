@@ -120,9 +120,8 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     const titleText = this.add.text(0, -8, 'POSTMARK: SOUTH POLE', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '52px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '36px',
       color: '#f7ebd2',
       stroke: '#3a151c',
       strokeThickness: 6
@@ -208,9 +207,9 @@ export class TitleScene extends Phaser.Scene {
     const c = this.add.container(x, y);
     const bg = this.add.rectangle(0, 0, w, h, fillColor, 0.96).setRounded(12).setStrokeStyle(2.5, borderColor);
     const txt = this.add.text(0, 0, label, {
-      fontFamily: 'Georgia, serif',
-      fontSize: h > 52 ? '20px' : '15px',
-      fontStyle: 'bold',
+      fontFamily: label.includes('15') ? 'Georgia, serif' : 'SuperPixel, Georgia, serif',
+      fontSize: h > 52 ? '17px' : '12px',
+      fontStyle: label.includes('15') ? 'bold' : 'normal',
       color: '#f7ebd2'
     }).setOrigin(0.5);
     c.add([bg, txt]);
@@ -251,10 +250,9 @@ export class TitleScene extends Phaser.Scene {
     const drawer = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 12).setDepth(60);
     const backdrop = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x050b18, 0.82).setInteractive();
     const panel = this.add.rectangle(0, 0, 1120, 548, 0xf7ebd2, 1).setRounded(18).setStrokeStyle(4, PALETTE.CRIMSON);
-    const header = this.add.text(0, -230, 'POSTCARD CHAPTER SELECT  —  Jump to any stage', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '22px',
-      fontStyle: 'bold',
+    const header = this.add.text(0, -230, 'POSTCARD CHAPTER SELECT', {
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '18px',
       color: '#261d1d'
     }).setOrigin(0.5);
     const close = this.add.text(520, -230, '✕ CLOSE', {
@@ -298,11 +296,11 @@ export class TitleScene extends Phaser.Scene {
         fontStyle: 'bold'
       }).setOrigin(0, 0.5);
       const titleTxt = this.add.text(0, -10, ch.title, {
-        fontFamily: 'Georgia, serif',
-        fontSize: '17px',
-        fontStyle: 'bold',
+        fontFamily: 'SuperPixel, Georgia, serif',
+        fontSize: '13px',
         color: '#ffffff',
         align: 'center',
+        lineSpacing: 4,
         wordWrap: { width: 224 }
       }).setOrigin(0.5);
       const locTxt = this.add.text(0, 24, ch.location, {

@@ -1184,9 +1184,8 @@ export class GameScene extends Phaser.Scene {
 
   private showPopText(x: number, y: number, label: string, color: string): void {
     const t = this.add.text(x, y, label, {
-      fontFamily: 'monospace',
-      fontSize: '15px',
-      fontStyle: 'bold',
+      fontFamily: 'SuperPixel, monospace',
+      fontSize: '14px',
       color,
       stroke: '#161b29',
       strokeThickness: 4

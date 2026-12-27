@@ -97,10 +97,9 @@ export class BootScene extends Phaser.Scene {
 
     this.add
       .text(width / 2, height / 2 - 44, 'POSTMARK: SOUTH POLE', {
-        fontFamily: 'Georgia, serif',
-        fontSize: '36px',
-        color: '#f7ebd2',
-        fontStyle: 'bold'
+        fontFamily: 'SuperPixel, Georgia, serif',
+        fontSize: '30px',
+        color: '#f7ebd2'
       })
       .setOrigin(0.5);
 
@@ -133,8 +132,15 @@ export class BootScene extends Phaser.Scene {
     // Generates glow_soft + acts as zero-crash fallback for any missing PNG key.
     generateAllTextures(this);
 
-    this.time.delayedCall(220, () => {
-      this.scene.start('TitleScene');
-    });
+    const go = () => {
+      this.time.delayedCall(220, () => {
+        this.scene.start('TitleScene');
+      });
+    };
+    if (document.fonts && document.fonts.ready) {
+      void document.fonts.ready.then(go);
+    } else {
+      go();
+    }
   }
 }
