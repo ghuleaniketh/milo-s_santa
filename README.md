@@ -134,11 +134,3 @@ npm run dev      # Start local dev server
 npm run build    # Typecheck & build production bundle into dist/
 npm run preview  # Preview production build locally
 ```
-
----
-
-<div align="center">
-  <img src="public/assets/ui_holly.png" height="16" alt="Holly" />
-  Released under the <a href="LICENSE">MIT License</a> · Built for the SRM University-AP Unstop Igniters Club Round 2 Challenge
-  <img src="public/assets/ui_holly.png" height="16" alt="Holly" />
-</div>

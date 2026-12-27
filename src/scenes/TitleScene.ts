@@ -97,16 +97,16 @@ export class TitleScene extends Phaser.Scene {
 
     // Title Postcard Crest
     const crest = this.add.container(GAME_WIDTH / 2, 185);
-    const stampBorder = this.add.rectangle(0, 0, 740, 178, 0x0c182e, 0.72).setRounded(16).setStrokeStyle(3, PALETTE.GOLD, 0.85);
-    const innerDash = this.add.rectangle(0, 0, 720, 158, 0x0c182e, 0).setRounded(12).setStrokeStyle(1.5, PALETTE.CRIMSON, 0.9);
-    const badge = this.add.text(0, -64, '✦   SAVE SANTA FROM BLACK SANTA  ·  NORTH TO SOUTH POLE   ✦', {
+    const stampBorder = this.add.rectangle(0, 0, 740, 152, 0x0c182e, 0.72).setRounded(16).setStrokeStyle(3, PALETTE.GOLD, 0.85);
+    const innerDash = this.add.rectangle(0, 0, 720, 132, 0x0c182e, 0).setRounded(12).setStrokeStyle(1.5, PALETTE.CRIMSON, 0.9);
+    const badge = this.add.text(0, -42, '✦   SAVE SANTA FROM BLACK SANTA  ·  NORTH TO SOUTH POLE   ✦', {
       fontFamily: 'Georgia, serif',
       fontSize: '14px',
       color: '#ffcf70',
       letterSpacing: 1
     }).setOrigin(0.5);
 
-    const titleText = this.add.text(0, -8, 'POSTMARK: SOUTH POLE', {
+    const titleText = this.add.text(0, 16, 'POSTMARK: SOUTH POLE', {
       fontFamily: 'SuperPixel, Georgia, serif',
       fontSize: '36px',
       color: '#f7ebd2',
@@ -115,13 +115,7 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
     safeAddGlow(this, titleText, 0xffcf70, 2);
 
-    const subText = this.add.text(0, 46, 'Black Santa attacked the North Pole! Meet Dasher & Tinsel, cross the poles, and save Santa!', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '16px',
-      color: '#d4e8f8'
-    }).setOrigin(0.5);
-
-    crest.add([stampBorder, innerDash, badge, titleText, subText]);
+    crest.add([stampBorder, innerDash, badge, titleText]);
 
     // Primary Buttons (generous width & balanced spacing)
     const save = SaveSystem.getState();
