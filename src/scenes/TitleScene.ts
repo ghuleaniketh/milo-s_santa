@@ -216,13 +216,6 @@ export class TitleScene extends Phaser.Scene {
       this.registry.set(REGISTRY.MUTED, muted);
       muteBtn.setTexture(muted ? 'ui_sound_off' : 'ui_sound_on');
     });
-
-    // Version stamp top-left
-    this.add.text(24, 22, 'PHASER 4.3 · ROUND 2 EDITION', {
-      fontFamily: 'monospace',
-      fontSize: '12px',
-      color: 'rgba(247,235,210,0.68)'
-    });
   }
 
   private makeButton(
