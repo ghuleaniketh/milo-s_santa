@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHAPTERS, ChapterMeta, GAME_HEIGHT, GAME_WIDTH, PALETTE, REGISTRY } from '../config/constants';
+import { LEVELS } from '../config/levels';
 import { SaveSystem } from '../systems/SaveSystem';
 import { AudioSystem } from '../systems/AudioSystem';
 import { WISH_LETTERS, ALL_WISH_IDS } from '../content/letters';
@@ -269,6 +270,8 @@ export class TitleScene extends Phaser.Scene {
       const cardBg = this.add.rectangle(0, 0, cardW, cardH, Phaser.Display.Color.HexStringToColor(ch.postcardColor).color)
         .setRounded(12)
         .setStrokeStyle(3, 0x8a6542);
+      const mapLayer = this.buildCardMiniMap(ch, cardW, cardH);
+      const cardScrim = this.add.rectangle(0, 4, cardW - 12, cardH - 12, 0x081122, 0.36).setRounded(9);
       const cardTrim = this.add.rectangle(0, 0, cardW - 10, cardH - 10, 0x000000, 0)
         .setRounded(9)
         .setStrokeStyle(1, PALETTE.GOLD, 0.45);
@@ -315,7 +318,7 @@ export class TitleScene extends Phaser.Scene {
         color: done ? '#7dffb3' : '#ffcf70'
       }).setOrigin(0.5);
 
-      const items: Phaser.GameObjects.GameObject[] = [cardBg, cardTrim, stamp, stampTxt, dateTxt, titleTxt, locTxt, statusBg, statusTxt, cardHolly];
+      const items: Phaser.GameObjects.GameObject[] = [cardBg, ...mapLayer, cardScrim, cardTrim, stamp, stampTxt, dateTxt, titleTxt, locTxt, statusBg, statusTxt, cardHolly];
       if (ch.letterIds.length > 0) {
         const letterIcon = this.add.image(-24, 56, 'ui_letter').setScale(0.68);
         items.push(letterIcon);
@@ -365,6 +368,59 @@ export class TitleScene extends Phaser.Scene {
     ]);
 
     this.chapterDrawer = drawer;
+  }
+
+  private buildCardMiniMap(ch: ChapterMeta, cardW: number, cardH: number): Phaser.GameObjects.GameObject[] {
+    const out: Phaser.GameObjects.GameObject[] = [];
+    const bgKey = ch.id === 'day3'
+      ? 'bg_day3_workshop'
+      : ch.id === 'day2'
+        ? 'bg_day2_horizon'
+        : (ch.id === 'castle1' || ch.id === 'castle2' || ch.id === 'day1')
+          ? 'bg_day1_citadel'
+          : 'bg_day4_aurora';
+    const art = this.add.image(0, 14, bgKey)
+      .setDisplaySize(cardW - 14, cardH - 42)
+      .setAlpha(0.38);
+    out.push(art);
+
+    const g = this.add.graphics();
+    if (ch.id === 'day2') {
+      // Sleigh flight wave path + Equator mark
+      g.lineStyle(2, 0xffcf70, 0.55);
+      g.beginPath();
+      for (let x = -100; x <= 100; x += 10) {
+        const y = 8 + Math.sin(x * 0.06) * 16;
+        if (x === -100) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.strokePath();
+      g.lineStyle(2, 0xc83546, 0.65);
+      g.lineBetween(0, -30, 0, 52);
+    } else {
+      const lvl = LEVELS[ch.id];
+      const mapW = cardW - 26;
+      const mapH = 82;
+      const ox = -mapW / 2;
+      const oy = -14;
+      g.fillStyle(0xe8f4ff, 0.34);
+      lvl.platforms.forEach((p) => {
+        const rx = ox + (p.x / lvl.worldWidth) * mapW;
+        const rw = Math.max(4, (p.w / lvl.worldWidth) * mapW);
+        const ry = oy + (p.y / lvl.worldHeight) * mapH;
+        const rh = Math.max(3, (p.h / lvl.worldHeight) * mapH);
+        g.fillRect(rx, ry, rw, rh);
+      });
+      // Tiny gold dots for letters & crimson beacon for goal/boss
+      g.fillStyle(0xffcf70, 0.72);
+      lvl.letters.forEach((lt) => {
+        g.fillCircle(ox + (lt.x / lvl.worldWidth) * mapW, oy + (lt.y / lvl.worldHeight) * mapH, 2.2);
+      });
+      g.fillStyle(0xc83546, 0.85);
+      g.fillCircle(ox + (lvl.goalX / lvl.worldWidth) * mapW, oy + (lvl.goalY / lvl.worldHeight) * mapH, 3.6);
+    }
+    out.push(g);
+    return out;
   }
 
   private toggleAlbumDrawer(): void {
