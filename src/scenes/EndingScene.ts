@@ -62,10 +62,15 @@ export class EndingScene extends Phaser.Scene {
     // Cozy rug
     this.add.ellipse(640, 588, 620, 96, 0xc83546, 0.92).setStrokeStyle(6, PALETTE.GOLD, 0.85);
 
-    // Glowing Christmas Tree WITH Milo's crimson-and-gold gift underneath!
+    // Glowing Christmas Tree WITH Milo's pickable crimson-and-gold gift box beside it!
     const tree = this.add.image(1065, 442, 'gift_tree').setScale(1.62);
     safePointGlow(this, 1065, 420, 0xffcf70, 165, 0.36);
     this.tweens.add({ targets: tree, scale: 1.65, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    const giftBox = this.add.image(968, 504, 'gift_box').setScale(1.2).setDepth(12);
+    safePointGlow(this, 968, 500, 0xffcf70, 72, 0.4);
+    this.tweens.add({ targets: giftBox, y: 496, duration: 750, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const foundLetter = this.add.image(968, 496, 'letter_glow').setScale(1.15).setDepth(13).setAlpha(0);
 
     // Nightstand + sleeping Milo in bed
     this.add.rectangle(195, 456, 76, 86, 0x4f2e1d).setStrokeStyle(4, 0x14101c);
@@ -73,9 +78,17 @@ export class EndingScene extends Phaser.Scene {
     const bed = this.add.image(400, 468, 'milo_sleep').setScale(2.1);
 
     // Milo standing up beside the empty bed on Christmas morning
-    const milo = this.add.image(565, 462, 'milo_idle').setScale(1.95).setAlpha(0);
+    const milo = this.add.image(565, 462, 'milo_idle').setScale(1.95).setAlpha(0).setDepth(14);
 
     // Festive confetti sparkles
+    const sparks = this.add.particles(0, 0, 'p_spark', {
+      emitting: false,
+      speed: { min: 90, max: 260 },
+      scale: { start: 0.95, end: 0 },
+      lifespan: 520,
+      tint: [0xffcf70, 0xc83546, 0x4be3c1, 0xffffff]
+    }).setDepth(20);
+
     this.add.particles(0, -10, 'p_spark', {
       emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(0, 0, GAME_WIDTH, 1) },
       speedY: { min: 45, max: 110 },
@@ -90,7 +103,7 @@ export class EndingScene extends Phaser.Scene {
     } else {
       this.scene.bringToTop('HudScene');
     }
-    this.time.delayedCall(120, () => {
+    this.time.delayedCall(180, () => {
       if (this.scene.isActive('HudScene')) this.game.events.emit(EVENTS.HUD_UPDATE);
     });
 
@@ -107,8 +120,9 @@ export class EndingScene extends Phaser.Scene {
     const botLid = this.add.rectangle(GAME_WIDTH / 2, (GAME_HEIGHT * 3) / 4, GAME_WIDTH, GAME_HEIGHT / 2 + 20, 0x090c14, 1).setDepth(72).setAlpha(0);
 
     const startEnding = () => {
-      if (!this.scene.isActive('HudScene')) {
-        this.time.delayedCall(60, startEnding);
+      const hud = this.scene.get('HudScene');
+      if (!hud || !hud.sys.isActive()) {
+        this.time.delayedCall(80, startEnding);
         return;
       }
 
@@ -189,7 +203,7 @@ export class EndingScene extends Phaser.Scene {
                               this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
                                 lines: DIALOGUE_SCRIPTS.ending_wakeup,
                                 onComplete: () => {
-                                  // Walk animation toward the Christmas tree & gift!
+                                  // Walk animation toward the gift beside the Christmas tree!
                                   let step = 0;
                                   const walkTimer = this.time.addEvent({
                                     delay: 140,
@@ -201,18 +215,40 @@ export class EndingScene extends Phaser.Scene {
                                   });
                                   this.tweens.add({
                                     targets: milo,
-                                    x: 910,
+                                    x: 905,
                                     duration: 1200,
                                     ease: 'Sine.easeInOut',
                                     onComplete: () => {
                                       walkTimer.remove();
                                       milo.setTexture('milo_idle');
-                                      AudioSystem.play('letterCollect');
-                                      this.game.events.emit(EVENTS.OPEN_LETTER, {
-                                        entry: GIFT_TAG_LETTER,
-                                        stampOverride: 'APPROVED!',
+                                      // Milo takes the gift box -> bursts into sparkles revealing Santa's letter!
+                                      AudioSystem.play('ribbonSnip');
+                                      sparks.explode(30, giftBox.x, giftBox.y);
+                                      this.tweens.add({
+                                        targets: giftBox,
+                                        y: giftBox.y - 26,
+                                        scale: 0.2,
+                                        alpha: 0,
+                                        duration: 380,
+                                        ease: 'Back.easeIn',
                                         onComplete: () => {
-                                          this.showSummaryCard();
+                                          giftBox.destroy();
+                                          foundLetter.setAlpha(1);
+                                          AudioSystem.play('letterCollect');
+                                          this.tweens.add({ targets: foundLetter, y: 472, duration: 420, ease: 'Back.easeOut' });
+                                          this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
+                                            lines: DIALOGUE_SCRIPTS.ending_found_letter,
+                                            onComplete: () => {
+                                              foundLetter.setVisible(false);
+                                              this.game.events.emit(EVENTS.OPEN_LETTER, {
+                                                entry: GIFT_TAG_LETTER,
+                                                stampOverride: 'APPROVED!',
+                                                onComplete: () => {
+                                                  this.showSummaryCard();
+                                                }
+                                              });
+                                            }
+                                          });
                                         }
                                       });
                                     }
@@ -232,7 +268,7 @@ export class EndingScene extends Phaser.Scene {
         }
       });
     };
-    startEnding();
+    this.time.delayedCall(200, startEnding);
   }
 
   private showSummaryCard(): void {

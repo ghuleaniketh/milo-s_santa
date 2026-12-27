@@ -1026,7 +1026,6 @@ export class GameScene extends Phaser.Scene {
               // Everything slowly turns pure white before Santa thanks Milo!
               this.cameras.main.fadeOut(1500, 255, 255, 255);
               this.time.delayedCall(1540, () => {
-                this.scene.stop('HudScene');
                 this.scene.start('EndingScene');
               });
             }

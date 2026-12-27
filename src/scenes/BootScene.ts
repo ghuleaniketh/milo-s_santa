@@ -25,6 +25,7 @@ const PIXEL_ASSET_KEYS = [
   'workshop_window',
   'milo_sleep',
   'gift_tree',
+  'gift_box',
   'stolen_sack',
   // Enemies & Projectiles
   'snow_sprite',

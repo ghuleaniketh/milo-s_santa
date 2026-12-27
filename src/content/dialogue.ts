@@ -384,6 +384,15 @@ export const DIALOGUE_SCRIPTS: Record<string, DialogueLine[]> = {
       accent: '#ffcf70'
     }
   ],
+  ending_found_letter: [
+    {
+      speaker: 'Milo',
+      role: 'Opening the Crimson Gift',
+      portrait: 'milo',
+      text: 'Whoa!! Look what’s inside the gift box — a glowing thank-you letter sealed with Santa’s golden postmark!',
+      accent: '#ffcf70'
+    }
+  ],
   ending_wakeup: [
     {
       speaker: 'Milo',
