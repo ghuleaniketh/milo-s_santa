@@ -359,6 +359,22 @@ export const DIALOGUE_SCRIPTS: Record<string, DialogueLine[]> = {
       accent: '#e04f5f'
     }
   ],
+  ending_santa_thanks: [
+    {
+      speaker: 'Santa',
+      role: 'Inside the Pure White Light',
+      portrait: 'santa',
+      text: 'Milo… you did it! You defeated Black Santa, rescued every wish letter, and saved Christmas for children everywhere!',
+      accent: '#e04f5f'
+    },
+    {
+      speaker: 'Santa',
+      role: 'Thanking Milo',
+      portrait: 'santa',
+      text: 'Thank you from the bottom of my heart, brave little courier. Now close your eyes and rest… Christmas morning is waiting for you.',
+      accent: '#ffcf70'
+    }
+  ],
   ending_farewell: [
     {
       speaker: 'Santa',

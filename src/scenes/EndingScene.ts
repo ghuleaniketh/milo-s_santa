@@ -14,7 +14,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.fadeIn(680, 255, 244, 214);
+    this.cameras.main.fadeIn(820, 255, 255, 255);
     AudioSystem.setMood('ending');
 
     // Clear any leftover Boss HP bar / objective from previous chapter
@@ -25,7 +25,7 @@ export class EndingScene extends Phaser.Scene {
     this.registry.set(REGISTRY.OBJECTIVE, 'Christmas Morning — Milo’s Bedroom');
     this.registry.set(REGISTRY.COLLECTED_LETTERS, SaveSystem.getState().collectedLetters);
 
-    // Warm golden CHRISTMAS MORNING bedroom!
+    // Warm golden CHRISTMAS MORNING bedroom (underneath the whiteout & eyelid shutters!)
     const bg = this.add.graphics();
     bg.fillStyle(0x4b2f35, 1);
     bg.fillRect(0, 0, GAME_WIDTH, 490);
@@ -67,12 +67,12 @@ export class EndingScene extends Phaser.Scene {
     safePointGlow(this, 1065, 420, 0xffcf70, 165, 0.36);
     this.tweens.add({ targets: tree, scale: 1.65, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // Nightstand + empty bed
+    // Nightstand + sleeping Milo in bed
     this.add.rectangle(195, 456, 76, 86, 0x4f2e1d).setStrokeStyle(4, 0x14101c);
     this.add.image(195, 392, 'lantern').setScale(0.75);
     const bed = this.add.image(400, 468, 'milo_sleep').setScale(2.1);
 
-    // Milo stands up beside the empty bed on Christmas morning!
+    // Milo standing up beside the empty bed on Christmas morning
     const milo = this.add.image(565, 462, 'milo_idle').setScale(1.95).setAlpha(0);
 
     // Festive confetti sparkles
@@ -94,55 +94,133 @@ export class EndingScene extends Phaser.Scene {
       if (this.scene.isActive('HudScene')) this.game.events.emit(EVENTS.HUD_UPDATE);
     });
 
+    // Beat 1 Overlay: Pure White Dream Space where Santa walks to Milo and thanks him!
+    const whiteSpace = this.add.container(0, 0).setDepth(75);
+    const whiteBg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0xfbfcff, 1);
+    const whiteGlow = safePointGlow(this, GAME_WIDTH / 2, 340, 0xffcf70, 260, 0.32);
+    const dreamMilo = this.add.image(490, 380, 'milo_idle').setScale(1.7);
+    const dreamSanta = this.add.image(960, 370, 'santa').setScale(1.7).setFlipX(true);
+    whiteSpace.add([whiteBg, whiteGlow, dreamMilo, dreamSanta]);
+
+    // Beat 2 Overlay: Eyelid shutters for slow eye-opening wake-up!
+    const topLid = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 4, GAME_WIDTH, GAME_HEIGHT / 2 + 20, 0x090c14, 1).setDepth(72).setAlpha(0);
+    const botLid = this.add.rectangle(GAME_WIDTH / 2, (GAME_HEIGHT * 3) / 4, GAME_WIDTH, GAME_HEIGHT / 2 + 20, 0x090c14, 1).setDepth(72).setAlpha(0);
+
     const startEnding = () => {
       if (!this.scene.isActive('HudScene')) {
         this.time.delayedCall(60, startEnding);
         return;
       }
-      // Beat 1: Quick golden North Pole farewell shimmer from Santa, Dasher & Tinsel!
-      const farewell = this.add.container(0, 0).setDepth(75);
-      const fwBg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x102242, 0.96);
-      const fwTree = this.add.image(GAME_WIDTH / 2, 360, 'gift_tree').setScale(1.65);
-      const fwSanta = this.add.image(GAME_WIDTH / 2 - 140, 412, 'santa').setScale(1.45);
-      const fwDasher = this.add.image(GAME_WIDTH / 2 + 120, 418, 'dasher').setScale(1.3);
-      const fwElf = this.add.image(GAME_WIDTH / 2 + 215, 424, 'elf').setScale(1.2);
-      farewell.add([fwBg, fwTree, fwSanta, fwDasher, fwElf]);
 
-      this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
-        lines: DIALOGUE_SCRIPTS.ending_farewell,
+      // Santa walks gently toward Milo in the white light and thanks him!
+      this.tweens.add({
+        targets: dreamSanta,
+        x: 720,
+        duration: 1150,
+        ease: 'Sine.easeOut',
         onComplete: () => {
-          this.tweens.add({
-            targets: farewell,
-            alpha: 0,
-            duration: 520,
+          AudioSystem.play('bellChime');
+          this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
+            lines: DIALOGUE_SCRIPTS.ending_santa_thanks,
             onComplete: () => {
-              farewell.destroy();
-              bed.setVisible(false);
-              this.add.rectangle(400, 505, 190, 44, 0x52311f).setStrokeStyle(4, 0x14101c);
-              this.add.rectangle(318, 476, 30, 88, 0x8f5630).setStrokeStyle(4, 0x14101c);
-              this.add.rectangle(486, 488, 24, 64, 0x8f5630).setStrokeStyle(4, 0x14101c);
-              this.add.rectangle(355, 482, 46, 26, 0xf4f9ff).setStrokeStyle(3, 0x14101c);
-              this.add.rectangle(420, 492, 118, 36, 0xc83546).setStrokeStyle(4, 0x14101c);
-              milo.setAlpha(1);
-              this.tweens.add({ targets: milo, y: 446, duration: 240, yoyo: true, ease: 'Back.easeOut' });
-              this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
-                lines: DIALOGUE_SCRIPTS.ending_wakeup,
+              // Transition from pure white light -> closed eyelids -> slow blinking eye-opening!
+              topLid.setAlpha(1);
+              botLid.setAlpha(1);
+              this.tweens.add({
+                targets: whiteSpace,
+                alpha: 0,
+                duration: 750,
                 onComplete: () => {
-                  // Milo runs happily over to the Christmas tree gift!
-                  milo.setTexture('milo_run1');
+                  whiteSpace.destroy();
+                  // Eye-opening peek -> gentle blink -> open wide!
                   this.tweens.add({
-                    targets: milo,
-                    x: 910,
-                    duration: 950,
-                    ease: 'Sine.easeInOut',
+                    targets: topLid,
+                    y: GAME_HEIGHT / 4 - 55,
+                    duration: 620,
+                    ease: 'Sine.easeOut'
+                  });
+                  this.tweens.add({
+                    targets: botLid,
+                    y: (GAME_HEIGHT * 3) / 4 + 55,
+                    duration: 620,
+                    ease: 'Sine.easeOut',
                     onComplete: () => {
-                      milo.setTexture('milo_idle');
-                      AudioSystem.play('letterCollect');
-                      this.game.events.emit(EVENTS.OPEN_LETTER, {
-                        entry: GIFT_TAG_LETTER,
-                        stampOverride: 'APPROVED!',
+                      // Quick sleepy blink
+                      this.tweens.add({
+                        targets: topLid,
+                        y: GAME_HEIGHT / 4 - 10,
+                        duration: 240,
+                        yoyo: true,
+                        ease: 'Sine.easeInOut'
+                      });
+                      this.tweens.add({
+                        targets: botLid,
+                        y: (GAME_HEIGHT * 3) / 4 + 10,
+                        duration: 240,
+                        yoyo: true,
+                        ease: 'Sine.easeInOut',
                         onComplete: () => {
-                          this.showSummaryCard();
+                          // Open eyes wide onto sunlit Christmas morning!
+                          this.tweens.add({
+                            targets: topLid,
+                            y: -GAME_HEIGHT / 2,
+                            duration: 900,
+                            ease: 'Sine.easeInOut'
+                          });
+                          this.tweens.add({
+                            targets: botLid,
+                            y: GAME_HEIGHT * 1.5,
+                            duration: 900,
+                            ease: 'Sine.easeInOut',
+                            onComplete: () => {
+                              topLid.destroy();
+                              botLid.destroy();
+
+                              // Milo hops out of bed, realizes it was a dream, and walks to the tree!
+                              bed.setVisible(false);
+                              this.add.rectangle(400, 505, 190, 44, 0x52311f).setStrokeStyle(4, 0x14101c);
+                              this.add.rectangle(318, 476, 30, 88, 0x8f5630).setStrokeStyle(4, 0x14101c);
+                              this.add.rectangle(486, 488, 24, 64, 0x8f5630).setStrokeStyle(4, 0x14101c);
+                              this.add.rectangle(355, 482, 46, 26, 0xf4f9ff).setStrokeStyle(3, 0x14101c);
+                              this.add.rectangle(420, 492, 118, 36, 0xc83546).setStrokeStyle(4, 0x14101c);
+                              milo.setAlpha(1);
+                              this.tweens.add({ targets: milo, y: 446, duration: 240, yoyo: true, ease: 'Back.easeOut' });
+
+                              this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
+                                lines: DIALOGUE_SCRIPTS.ending_wakeup,
+                                onComplete: () => {
+                                  // Walk animation toward the Christmas tree & gift!
+                                  let step = 0;
+                                  const walkTimer = this.time.addEvent({
+                                    delay: 140,
+                                    loop: true,
+                                    callback: () => {
+                                      step = 1 - step;
+                                      milo.setTexture(step === 0 ? 'milo_run1' : 'milo_run2');
+                                    }
+                                  });
+                                  this.tweens.add({
+                                    targets: milo,
+                                    x: 910,
+                                    duration: 1200,
+                                    ease: 'Sine.easeInOut',
+                                    onComplete: () => {
+                                      walkTimer.remove();
+                                      milo.setTexture('milo_idle');
+                                      AudioSystem.play('letterCollect');
+                                      this.game.events.emit(EVENTS.OPEN_LETTER, {
+                                        entry: GIFT_TAG_LETTER,
+                                        stampOverride: 'APPROVED!',
+                                        onComplete: () => {
+                                          this.showSummaryCard();
+                                        }
+                                      });
+                                    }
+                                  });
+                                }
+                              });
+                            }
+                          });
                         }
                       });
                     }
