@@ -50,51 +50,37 @@ export class TitleScene extends Phaser.Scene {
     safePointGlow(this, 1086, 108, 0xffeeb0, 120, 0.28);
     this.add.image(1086, 108, 'moon_crescent').setScale(0.95);
 
-    // Dynamic aurora ribbon layer
+    // Dynamic aurora ribbon layer + layered snowy mountain range
     this.auroraG = this.add.graphics();
-    this.add.image(GAME_WIDTH / 2, 468, 'bg_title');
+    this.add.image(GAME_WIDTH / 2, 482, 'bg_title');
 
-    // Distant snow mountains
-    const hills = this.add.graphics();
-    hills.fillStyle(0x162b47, 1);
-    hills.beginPath();
-    hills.moveTo(0, GAME_HEIGHT);
-    hills.lineTo(0, 520);
-    hills.lineTo(180, 440);
-    hills.lineTo(390, 530);
-    hills.lineTo(640, 415);
-    hills.lineTo(890, 515);
-    hills.lineTo(1120, 430);
-    hills.lineTo(GAME_WIDTH, 505);
-    hills.lineTo(GAME_WIDTH, GAME_HEIGHT);
-    hills.closePath();
-    hills.fillPath();
-
-    // Cozy foreground snow mound
+    // Cozy foreground snow bank (cleanly curved across bottom)
     const mound = this.add.graphics();
-    mound.fillStyle(0x28496e, 1);
-    mound.fillEllipse(260, 710, 820, 260);
-    mound.fillEllipse(1060, 720, 860, 280);
+    mound.fillStyle(0x234264, 1);
+    mound.fillEllipse(640, 735, 1650, 290);
     mound.fillStyle(0xeef6ff, 1);
-    mound.fillEllipse(260, 726, 800, 220);
-    mound.fillEllipse(1060, 736, 840, 240);
+    mound.fillEllipse(640, 750, 1620, 250);
 
-    // Village silhouette props
-    this.add.image(160, 545, 'cottage').setScale(1.05);
-    this.add.image(330, 536, 'pine_tree').setScale(0.95);
-    this.add.image(965, 550, 'pine_tree').setScale(1.05);
-    this.add.image(1110, 542, 'south_crystal').setScale(0.85);
-    this.add.image(1050, 560, 'lantern').setScale(0.8);
-    safePointGlow(this, 1050, 536, 0xffcf70, 76, 0.34);
-    safePointGlow(this, 160, 564, 0xffbe5c, 92, 0.28);
+    // Balanced Left (Pinepost Village) & Right (South Pole) scenery — zero overlap!
+    this.add.image(145, 556, 'cottage').setScale(1.05);
+    this.add.image(285, 542, 'pine_tree').setScale(0.95);
+    this.add.image(358, 578, 'signpost_pinepost').setScale(0.92);
+    this.add.image(990, 546, 'pine_tree').setScale(1.0);
+    this.add.image(1070, 560, 'lantern').setScale(0.84);
+    this.add.image(1145, 544, 'south_crystal').setScale(0.88);
+    safePointGlow(this, 1070, 534, 0xffcf70, 82, 0.36);
+    safePointGlow(this, 145, 570, 0xffbe5c, 96, 0.3);
 
-    // Milo & Dasher standing together warmly
-    const dasher = this.add.image(455, 595, 'dasher').setScale(1.25);
-    const milo = this.add.image(535, 595, 'milo_idle').setScale(1.2);
-    const villain = this.add.image(885, 586, 'black_santa').setScale(1.08);
-    this.tweens.add({ targets: dasher, y: 589, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.tweens.add({ targets: milo, y: 590, duration: 1050, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.tweens.add({ targets: villain, y: 580, duration: 980, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // Heroes (Left) vs Black Santa (Right) cleanly framed in center!
+    const dasher = this.add.image(460, 594, 'dasher').setScale(1.22);
+    const milo = this.add.image(542, 594, 'milo_idle').setScale(1.2);
+    const tinsel = this.add.image(608, 598, 'elf').setScale(1.05).setFlipX(true);
+    safePointGlow(this, 785, 580, 0x9a5eff, 110, 0.25);
+    const villain = this.add.image(785, 582, 'black_santa').setScale(1.12);
+    this.tweens.add({ targets: dasher, y: 588, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: milo, y: 589, duration: 1050, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: tinsel, y: 593, duration: 840, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: villain, y: 576, duration: 980, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     // Gentle snow fall
     this.add.particles(0, -10, 'p_snow', {
@@ -136,9 +122,9 @@ export class TitleScene extends Phaser.Scene {
 
     crest.add([stampBorder, innerDash, badge, titleText, subText]);
 
-    // Primary Buttons
+    // Primary Buttons (generous width & balanced spacing)
     const save = SaveSystem.getState();
-    this.makeButton(GAME_WIDTH / 2, 344, 300, 62, 'PLAY STORY MODE', 0xc83546, 0xffcf70, () => {
+    this.makeButton(GAME_WIDTH / 2, 336, 330, 62, 'PLAY STORY MODE', 0xc83546, 0xffcf70, () => {
       AudioSystem.unlock();
       AudioSystem.play('uiClick');
       this.cameras.main.fadeOut(300, 10, 18, 34);
@@ -147,13 +133,13 @@ export class TitleScene extends Phaser.Scene {
       });
     });
 
-    this.makeButton(GAME_WIDTH / 2 - 155, 422, 270, 46, 'POSTCARD CHAPTER SELECT', 0x1e3b5f, 0x99d9f2, () => {
+    this.makeButton(GAME_WIDTH / 2 - 170, 414, 316, 48, 'POSTCARD CHAPTER SELECT', 0x1e3b5f, 0x99d9f2, () => {
       AudioSystem.unlock();
       AudioSystem.play('uiClick');
       this.toggleChapterDrawer();
     });
 
-    this.makeButton(GAME_WIDTH / 2 + 155, 422, 270, 46, `WISH ALBUM  (${save.collectedLetters.length}/15)`, 0x2f5c4e, 0xffcf70, () => {
+    this.makeButton(GAME_WIDTH / 2 + 170, 414, 316, 48, `WISH ALBUM  (${save.collectedLetters.length}/15)`, 0x2f5c4e, 0xffcf70, () => {
       AudioSystem.unlock();
       AudioSystem.play('uiClick');
       this.toggleAlbumDrawer();

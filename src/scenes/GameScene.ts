@@ -522,7 +522,7 @@ export class GameScene extends Phaser.Scene {
     } else if (this.level.bossArena) {
       const arena = this.level.bossArena;
       this.santaSprite = this.add.image(arena.santaX, arena.santaY, 'santa').setDepth(12);
-      this.bossSprite = this.physics.add.sprite(arena.pipX, arena.pipY, 'black_santa').setDepth(15).setFlipX(true);
+      this.bossSprite = this.physics.add.sprite(arena.pipX, arena.pipY, 'black_santa').setDepth(15);
       const bBody = this.bossSprite.body as Phaser.Physics.Arcade.Body;
       bBody.setAllowGravity(false);
       bBody.setSize(68, 84);
@@ -896,7 +896,7 @@ export class GameScene extends Phaser.Scene {
         duration: 620,
         ease: 'Sine.easeInOut',
         onComplete: () => {
-          this.bossSprite?.setFlipX(this.player.x < this.bossSprite.x);
+          this.bossSprite?.setFlipX(this.player.x > this.bossSprite.x);
         }
       });
     }

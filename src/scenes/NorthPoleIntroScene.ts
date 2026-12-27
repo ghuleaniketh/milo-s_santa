@@ -71,7 +71,7 @@ export class NorthPoleIntroScene extends Phaser.Scene {
     // Villain & invasion FX (initially hidden)
     this.darkOverlay = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x160828, 0).setDepth(20);
     this.coalAura = this.add.image(980, 486, 'coal_aura').setScale(1.5).setAlpha(0).setDepth(9);
-    this.blackSanta = this.add.image(GAME_WIDTH + 110, 486, 'black_santa').setScale(1.45).setFlipX(true).setAlpha(0).setDepth(12);
+    this.blackSanta = this.add.image(GAME_WIDTH + 110, 486, 'black_santa').setScale(1.45).setAlpha(0).setDepth(12);
     this.lightning = this.add.image(980, 260, 'dark_lightning').setScale(1.6).setAlpha(0).setDepth(18);
     this.stolenSack = this.add.image(760, 508, 'stolen_sack').setScale(1.2).setAlpha(0).setDepth(8);
 
