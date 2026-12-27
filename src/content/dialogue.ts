@@ -76,6 +76,22 @@ export const DIALOGUE_SCRIPTS: Record<string, DialogueLine[]> = {
       accent: '#d98a4b'
     }
   ],
+  travel_to_milo: [
+    {
+      speaker: 'Narrator',
+      role: 'North Pole → Pinepost Village',
+      portrait: 'narrator',
+      text: 'Through swirling snowstorms and starlit pines, Dasher and ribbon-tied Tinsel raced south toward Milo’s cozy village…',
+      accent: '#4be3c1'
+    },
+    {
+      speaker: 'Tinsel',
+      role: 'Spotting Milo’s House',
+      portrait: 'elf',
+      text: 'Look ahead, Dasher — that warm lantern! That’s Milo’s cottage! Fly straight to his window and wake him up!',
+      accent: '#ffcf70'
+    }
+  ],
   prologue_sleep: [
     {
       speaker: 'Narrator',

@@ -193,7 +193,7 @@ export class NorthPoleIntroScene extends Phaser.Scene {
                   onComplete: () => {
                     this.cameras.main.fadeOut(480, 10, 18, 34);
                     this.time.delayedCall(500, () => {
-                      this.scene.start('BedScene');
+                      this.scene.start('TravelToMiloScene');
                     });
                   }
                 });
