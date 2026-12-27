@@ -145,13 +145,15 @@ export class TitleScene extends Phaser.Scene {
       this.toggleAlbumDrawer();
     });
 
-    // Crisp full-width controls strip at bottom
-    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT - 28, 980, 34, 0x0b1424, 0.88).setRounded(10).setStrokeStyle(1.5, 0xffcf70, 0.32);
+    // Crisp Christmas-trimmed controls banner at bottom (high contrast & legible!)
+    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT - 28, 1060, 38, 0x102238, 0.96).setRounded(12).setStrokeStyle(2, PALETTE.GOLD, 0.85);
+    this.add.image(GAME_WIDTH / 2 - 506, GAME_HEIGHT - 28, 'ui_holly').setScale(0.85);
+    this.add.image(GAME_WIDTH / 2 + 506, GAME_HEIGHT - 28, 'ui_holly').setScale(0.85);
     this.add.text(
       GAME_WIDTH / 2,
       GAME_HEIGHT - 28,
-      'MOVE: A/D or ←/→    ·    JUMP / GLIDE: SPACE (Hold in air)    ·    WAX SEAL: J / Z / Click    ·    READ: E',
-      { fontFamily: 'monospace', fontSize: '13px', color: '#f7ebd2' }
+      'MOVE: A / D or LEFT / RIGHT   •   JUMP / GLIDE: SPACE (Hold)   •   WAX SEAL: J / Z / CLICK   •   READ: E',
+      { fontFamily: 'Georgia, serif', fontSize: '14px', fontStyle: 'bold', color: '#fff8e6' }
     ).setOrigin(0.5);
 
     // Christmas bell mute button top-right
@@ -249,7 +251,10 @@ export class TitleScene extends Phaser.Scene {
       this.chapterDrawer = undefined;
     });
 
-    drawer.add([backdrop, panel, header, close]);
+    const drawerInner = this.add.rectangle(0, 0, 1100, 528, 0xf7ebd2, 0).setRounded(14).setStrokeStyle(2, PALETTE.GOLD, 0.85);
+    const hLeft = this.add.image(-235, -230, 'ui_holly').setScale(1.05);
+    const hRight = this.add.image(235, -230, 'ui_holly').setScale(1.05);
+    drawer.add([backdrop, panel, drawerInner, header, hLeft, hRight, close]);
 
     CHAPTERS.forEach((ch, idx) => {
       const isTopRow = idx < 4;
@@ -264,6 +269,10 @@ export class TitleScene extends Phaser.Scene {
       const cardBg = this.add.rectangle(0, 0, cardW, cardH, Phaser.Display.Color.HexStringToColor(ch.postcardColor).color)
         .setRounded(12)
         .setStrokeStyle(3, 0x8a6542);
+      const cardTrim = this.add.rectangle(0, 0, cardW - 10, cardH - 10, 0x000000, 0)
+        .setRounded(9)
+        .setStrokeStyle(1, PALETTE.GOLD, 0.45);
+      const cardHolly = this.add.image(-cardW / 2 + 16, -cardH / 2 + 10, 'ui_holly').setScale(0.75);
       const stamp = this.add.rectangle(82, -56, 62, 30, 0xf7ebd2).setRounded(4).setStrokeStyle(1.5, PALETTE.CRIMSON);
       const stampTxt = this.add.text(82, -56, ch.stampCode, {
         fontFamily: 'monospace',
@@ -271,7 +280,7 @@ export class TitleScene extends Phaser.Scene {
         color: '#c83546',
         fontStyle: 'bold'
       }).setOrigin(0.5);
-      const dateTxt = this.add.text(-108, -56, ch.dateLabel, {
+      const dateTxt = this.add.text(-96, -56, ch.dateLabel, {
         fontFamily: 'monospace',
         fontSize: '12px',
         color: '#ffcf70',
@@ -286,25 +295,33 @@ export class TitleScene extends Phaser.Scene {
         wordWrap: { width: 224 }
       }).setOrigin(0.5);
       const locTxt = this.add.text(0, 24, ch.location, {
-        fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#bfe6ff'
+        fontFamily: 'Georgia, serif',
+        fontSize: '12px',
+        color: '#d9eeff'
       }).setOrigin(0.5);
 
       const found = ch.letterIds.filter((id) => save.collectedLetters.includes(id)).length;
       const done = save.completedChapters.includes(ch.id);
+      const statusBg = this.add.rectangle(0, 56, ch.letterIds.length === 0 ? 196 : 112, 26, 0x0b162a, 0.72)
+        .setRounded(6)
+        .setStrokeStyle(1, done ? 0x7dffb3 : PALETTE.GOLD, 0.55);
       const badgeStr = ch.letterIds.length === 0
         ? `${done ? '✓ ' : ''}0 ENEMIES · GAUNTLET`
-        : `${done ? '✓ ' : ''}✉ ${found}/${ch.letterIds.length}`;
-      const statusTxt = this.add.text(0, 56, badgeStr, {
+        : `${done ? '✓ ' : ''}${found}/${ch.letterIds.length}`;
+      const statusTxt = this.add.text(ch.letterIds.length === 0 ? 0 : 12, 56, badgeStr, {
         fontFamily: 'monospace',
         fontSize: '12px',
-        color: done ? '#7dffb3' : '#ffcf70',
-        backgroundColor: 'rgba(0,0,0,0.35)',
-        padding: { x: 10, y: 4 }
+        fontStyle: 'bold',
+        color: done ? '#7dffb3' : '#ffcf70'
       }).setOrigin(0.5);
 
-      card.add([cardBg, stamp, stampTxt, dateTxt, titleTxt, locTxt, statusTxt]);
+      const items: Phaser.GameObjects.GameObject[] = [cardBg, cardTrim, stamp, stampTxt, dateTxt, titleTxt, locTxt, statusBg, statusTxt, cardHolly];
+      if (ch.letterIds.length > 0) {
+        const letterIcon = this.add.image(-24, 56, 'ui_letter').setScale(0.68);
+        items.push(letterIcon);
+      }
+
+      card.add(items);
       card.setSize(cardW, cardH).setInteractive({ useHandCursor: true });
       card.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
         this.tweens.add({ targets: card, y: cardY - 6, scale: 1.03, duration: 110 });
@@ -321,33 +338,31 @@ export class TitleScene extends Phaser.Scene {
       drawer.add(card);
     });
 
-    const introBtn = this.add.text(-265, 224, '★ OPENING (NORTH POLE)', {
-      fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
-      backgroundColor: '#7a2548', padding: { x: 14, y: 8 }
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    introBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      AudioSystem.play('uiClick');
-      this.scene.start('NorthPoleIntroScene');
-    });
+    const makeCutsceneBtn = (bx: number, label: string, fillHex: number, sceneKey: string) => {
+      const btn = this.add.container(bx, 224);
+      const bg = this.add.rectangle(0, 0, 246, 38, fillHex, 1).setRounded(9).setStrokeStyle(2, PALETTE.GOLD);
+      const txt = this.add.text(0, 0, label, {
+        fontFamily: 'Georgia, serif',
+        fontSize: '13px',
+        fontStyle: 'bold',
+        color: '#f7ebd2'
+      }).setOrigin(0.5);
+      btn.add([bg, txt]);
+      btn.setSize(246, 38).setInteractive({ useHandCursor: true });
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => btn.setScale(1.04));
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => btn.setScale(1));
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        AudioSystem.play('uiClick');
+        this.scene.start(sceneKey);
+      });
+      return btn;
+    };
 
-    const proBtn = this.add.text(0, 224, '▶ PROLOGUE (BEDROOM)', {
-      fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
-      backgroundColor: '#2b517a', padding: { x: 14, y: 8 }
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    proBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      AudioSystem.play('uiClick');
-      this.scene.start('BedScene');
-    });
-
-    const endBtn = this.add.text(265, 224, '★ ENDING (MORNING)', {
-      fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
-      backgroundColor: '#1f7a5c', padding: { x: 14, y: 8 }
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    endBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      AudioSystem.play('uiClick');
-      this.scene.start('EndingScene');
-    });
-    drawer.add([introBtn, proBtn, endBtn]);
+    drawer.add([
+      makeCutsceneBtn(-276, '★ OPENING (NORTH POLE)', 0x7a2548, 'NorthPoleIntroScene'),
+      makeCutsceneBtn(0, '▶ PROLOGUE (BEDROOM)', 0x2b517a, 'BedScene'),
+      makeCutsceneBtn(276, '★ ENDING (MORNING)', 0x1f7a5c, 'EndingScene')
+    ]);
 
     this.chapterDrawer = drawer;
   }
