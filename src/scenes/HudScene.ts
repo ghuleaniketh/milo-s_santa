@@ -38,6 +38,7 @@ export class HudScene extends Phaser.Scene {
   private letterDone?: () => void;
 
   private pauseOverlay?: Phaser.GameObjects.Container;
+  private touchGroup?: Phaser.GameObjects.Container;
   private currentIsSouth = false;
   private touchState: TouchInputState = { left: false, right: false, up: false, down: false, jump: false, action: false };
 
@@ -56,6 +57,7 @@ export class HudScene extends Phaser.Scene {
     this.activeLetter = undefined;
     this.letterDone = undefined;
     this.pauseOverlay = undefined;
+    this.touchGroup = undefined;
     this.toastTween = undefined;
     this.touchState = { left: false, right: false, up: false, down: false, jump: false, action: false };
   }
@@ -167,8 +169,11 @@ export class HudScene extends Phaser.Scene {
       padding: { x: 18, y: 9 }
     }).setOrigin(0.5).setAlpha(0).setDepth(45);
 
-    // Subtle mobile touch controls (shown only when touch device detected)
-    if (this.sys.game.device.input.touch) {
+    // Mobile touch controls (detected via Phaser touch, coarse pointer, or maxTouchPoints)
+    const isTouch =
+      this.sys.game.device.input.touch ||
+      (typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0));
+    if (isTouch) {
       this.createTouchControls();
     }
 
@@ -223,6 +228,11 @@ export class HudScene extends Phaser.Scene {
 
     const dayId = (this.registry.get(REGISTRY.CURRENT_DAY) as string) ?? 'day5';
     const meta = CHAPTERS.find((c) => c.id === dayId) ?? CHAPTERS[0];
+    if (this.touchGroup) {
+      const gameplayActive = dayId !== 'north_intro' && dayId !== 'travel_milo' && dayId !== 'prologue' && dayId !== 'ending';
+      this.touchGroup.setVisible(gameplayActive);
+    }
+
     if (dayId === 'north_intro') {
       this.dayBadge.setText('OPENING · North Pole Workshop');
     } else if (dayId === 'travel_milo') {
@@ -552,26 +562,36 @@ export class HudScene extends Phaser.Scene {
 
   private createTouchControls(): void {
     const emit = () => this.game.events.emit(EVENTS.TOUCH_INPUT, { ...this.touchState });
-    const makePad = (x: number, y: number, label: string, key: keyof TouchInputState, size = 60) => {
-      const btn = this.add.circle(x, y, size / 2, 0x0c182e, 0.55).setStrokeStyle(2, 0xf7ebd2, 0.7).setInteractive();
-      this.add.text(x, y, label, { fontFamily: 'monospace', fontSize: '20px', color: '#f7ebd2', fontStyle: 'bold' }).setOrigin(0.5);
+    const group = this.add.container(0, 0).setDepth(55);
+    const makePad = (x: number, y: number, label: string, key: keyof TouchInputState, size = 62, fillHex = 0x102238) => {
+      const btn = this.add.circle(x, y, size / 2, fillHex, 0.72).setStrokeStyle(2.5, PALETTE.GOLD, 0.9).setInteractive();
+      const txt = this.add.text(x, y, label, {
+        fontFamily: 'Georgia, serif',
+        fontSize: label.length > 2 ? '13px' : '16px',
+        color: '#f7ebd2',
+        fontStyle: 'bold'
+      }).setOrigin(0.5);
       btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         this.touchState[key] = true;
+        btn.setScale(0.92);
         emit();
       });
       const release = () => {
         this.touchState[key] = false;
+        btn.setScale(1);
         emit();
       };
       btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, release);
       btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, release);
+      group.add([btn, txt]);
     };
 
-    makePad(74, GAME_HEIGHT - 86, '◀', 'left', 66);
-    makePad(164, GAME_HEIGHT - 86, '▶', 'right', 66);
-    makePad(119, GAME_HEIGHT - 160, '▲', 'up', 56);
-    makePad(119, GAME_HEIGHT - 36, '▼', 'down', 50);
-    makePad(GAME_WIDTH - 170, GAME_HEIGHT - 86, 'SEAL', 'action', 68);
-    makePad(GAME_WIDTH - 76, GAME_HEIGHT - 102, 'JUMP', 'jump', 76);
+    makePad(72, GAME_HEIGHT - 86, 'LEFT', 'left', 68);
+    makePad(164, GAME_HEIGHT - 86, 'RIGHT', 'right', 68);
+    makePad(118, GAME_HEIGHT - 160, 'UP', 'up', 58);
+    makePad(118, GAME_HEIGHT - 34, 'DN', 'down', 52);
+    makePad(GAME_WIDTH - 172, GAME_HEIGHT - 86, 'SEAL', 'action', 70, 0xc83546);
+    makePad(GAME_WIDTH - 76, GAME_HEIGHT - 102, 'JUMP', 'jump', 78, 0x1f7a5c);
+    this.touchGroup = group;
   }
 }
