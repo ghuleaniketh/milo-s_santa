@@ -472,7 +472,7 @@ export const LEVELS: Record<Exclude<ChapterId, 'day2'>, LevelData> = {
     ],
     checkpoints: [],
     springs: [
-      { x: 185, y: 578, power: -730 },
+      { x: 235, y: 578, power: -730 },
       { x: 650, y: 578, power: -760 },
       { x: 1130, y: 578, power: -730 }
     ],

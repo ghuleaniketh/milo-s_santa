@@ -922,7 +922,7 @@ export class GameScene extends Phaser.Scene {
     // Update stamps & deflections
     for (let i = this.bossStamps.length - 1; i >= 0; i--) {
       const st = this.bossStamps[i];
-      if (!st.sprite.active) {
+      if (!st || !st.sprite?.active) {
         this.bossStamps.splice(i, 1);
         continue;
       }
@@ -946,13 +946,14 @@ export class GameScene extends Phaser.Scene {
         st.sprite.destroy();
         this.bossStamps.splice(i, 1);
         this.damageBoss(1, 'STAMPED!');
+        if (this.bossDefeated) return;
         continue;
       }
 
       if (!st.reflected && Phaser.Math.Distance.Between(st.sprite.x, st.sprite.y, this.player.x, this.player.y) < 36) {
         st.sprite.destroy();
         this.bossStamps.splice(i, 1);
-        this.hurtPlayer(this.bossSprite.x, false);
+        this.hurtPlayer(this.bossSprite?.x ?? st.sprite.x, false);
         continue;
       }
 

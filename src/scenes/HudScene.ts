@@ -334,6 +334,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private advanceDialogue(): void {
+    if (!this.dialogueBox) return;
     AudioSystem.play('uiClick');
     this.dialogueIdx += 1;
     this.renderDialogueStep();
