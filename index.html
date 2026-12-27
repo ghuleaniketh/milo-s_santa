@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="description" content="Postmark: South Pole — Five days before Christmas, Santa vanishes. Follow Dasher north, uncover the ransom letter, cross the Equator, and deliver Christmas to both poles!" />
     <meta name="theme-color" content="#0f1b33" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -34,12 +36,40 @@
         width: 100vw;
         height: 100vh;
         overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       #game-container canvas {
         width: 100% !important;
         height: 100% !important;
         display: block;
         image-rendering: pixelated;
+      }
+      #rotate-hint {
+        display: none;
+      }
+      @media (orientation: portrait) and (max-width: 900px) {
+        #game-container canvas {
+          width: 100vw !important;
+          height: calc(100vw * 9 / 16) !important;
+        }
+        #rotate-hint {
+          display: block;
+          position: fixed;
+          bottom: 18px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: rgba(16, 34, 56, 0.94);
+          color: #ffcf70;
+          border: 2px solid #ffcf70;
+          border-radius: 10px;
+          padding: 8px 16px;
+          font: bold 13px Georgia, serif;
+          z-index: 999;
+          pointer-events: none;
+          white-space: nowrap;
+        }
       }
       #noscript-msg {
         color: #f9eed9;
@@ -50,6 +80,7 @@
   </head>
   <body>
     <div id="game-container"></div>
+    <div id="rotate-hint">↻ Rotate phone to landscape for fullscreen play</div>
     <noscript>
       <div id="noscript-msg">Please enable JavaScript to play Postmark: South Pole.</div>
     </noscript>

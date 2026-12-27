@@ -151,10 +151,15 @@ export class TitleScene extends Phaser.Scene {
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT - 28, 1060, 38, 0x102238, 0.96).setRounded(12).setStrokeStyle(2, PALETTE.GOLD, 0.85);
     this.add.image(GAME_WIDTH / 2 - 506, GAME_HEIGHT - 28, 'ui_holly').setScale(0.85);
     this.add.image(GAME_WIDTH / 2 + 506, GAME_HEIGHT - 28, 'ui_holly').setScale(0.85);
+    const isTouch =
+      this.sys.game.device.input.touch ||
+      (typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0));
     this.add.text(
       GAME_WIDTH / 2,
       GAME_HEIGHT - 28,
-      'MOVE: A / D or LEFT / RIGHT   •   JUMP / GLIDE: SPACE (Hold)   •   WAX SEAL: J / Z / CLICK   •   READ: E',
+      isTouch
+        ? 'D-PAD: MOVE / STEER   •   JUMP / GLIDE: HOLD JUMP   •   THROW WAX SEAL: SEAL'
+        : 'MOVE: A / D or LEFT / RIGHT   •   JUMP / GLIDE: SPACE (Hold)   •   WAX SEAL: J / Z / CLICK   •   READ: E',
       { fontFamily: 'Georgia, serif', fontSize: '14px', fontStyle: 'bold', color: '#fff8e6' }
     ).setOrigin(0.5);
 
