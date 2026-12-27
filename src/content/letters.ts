@@ -41,14 +41,14 @@ export const RANSOM_LETTER: LetterEntry = {
 
 export const GIFT_TAG_LETTER: LetterEntry = {
   id: 'GIFT_TAG',
-  sender: 'Santa & Dasher',
+  sender: 'Santa',
   city: 'North Pole Workshop',
-  tradition: 'Christmas Morning Surprise',
+  tradition: 'Thank-You Letter from Santa',
   stampText: 'FROM SANTA ★',
   stampColor: '#c83546',
-  title: 'Dear Milo,',
+  title: 'To Dear Milo,',
   body:
-    'Merry Christmas, my bravest pen pal! Thank you for keeping hope bright — whether across the two poles or right inside your dreams.\n\nSave one extra bell for Dasher… and check inside the box!\n\nWith cocoa & cheers,\nSanta Claus',
+    'Merry Christmas, my bravest little pen pal! Thank you for saving Christmas across the two poles — and for never losing hope.\n\nFrom Your Lovely Santa,\nAlways be happy, Milo!',
   backNote: 'A tiny golden postmark glimmers on the ribbon — identical to the Crimson Wax Seal Milo carried in his dream.'
 };
 

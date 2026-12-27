@@ -355,8 +355,8 @@ export class HudScene extends Phaser.Scene {
     const entry = this.activeLetter;
     const c = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2).setDepth(80);
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x050b18, 0.68).setInteractive();
-    const paper = this.add.rectangle(0, 0, 680, 410, 0xf7ebd2, 1).setRounded(14).setStrokeStyle(4, 0x8a6542);
-    const trim = this.add.rectangle(0, 0, 654, 384, 0xf7ebd2, 0).setRounded(10).setStrokeStyle(2, PALETTE.CRIMSON, 0.5);
+    const paper = this.add.rectangle(0, 0, 680, 434, 0xf7ebd2, 1).setRounded(14).setStrokeStyle(4, 0x8a6542);
+    const trim = this.add.rectangle(0, 0, 654, 408, 0xf7ebd2, 0).setRounded(10).setStrokeStyle(2, PALETTE.CRIMSON, 0.5);
 
     const stampStr = stampOverride ?? entry.stampText;
     const stampCol = stampOverride === 'APPROVED!' ? '#1f7a5c' : entry.stampColor;
@@ -368,19 +368,19 @@ export class HudScene extends Phaser.Scene {
       color: stampCol
     }).setOrigin(0.5).setAngle(-7);
 
-    const meta = this.add.text(-302, -162, `${entry.city.toUpperCase()}  ·  ${entry.tradition}`, {
+    const meta = this.add.text(-302, -172, `${entry.city.toUpperCase()}  ·  ${entry.tradition}`, {
       fontFamily: 'monospace',
       fontSize: '13px',
       color: '#8a6542',
       fontStyle: 'bold'
     });
-    const title = this.add.text(-302, -126, this.letterFlipped ? 'BACK OF ENVELOPE — SEAL INSPECTION' : entry.title, {
+    const title = this.add.text(-302, -136, this.letterFlipped ? 'BACK OF ENVELOPE — SEAL INSPECTION' : entry.title, {
       fontFamily: 'Georgia, serif',
       fontSize: '23px',
       fontStyle: 'bold',
       color: '#261d1d'
     });
-    const contentText = this.add.text(-302, -74, this.letterFlipped && entry.backNote ? entry.backNote : entry.body, {
+    const contentText = this.add.text(-302, -84, this.letterFlipped && entry.backNote ? entry.backNote : entry.body, {
       fontFamily: 'Georgia, serif',
       fontSize: '19px',
       color: '#2d211d',
@@ -390,7 +390,7 @@ export class HudScene extends Phaser.Scene {
 
     const buttons: Phaser.GameObjects.GameObject[] = [];
     if (entry.backNote) {
-      const flipBtn = this.add.text(-130, 156, this.letterFlipped ? '↺ VIEW FRONT (F)' : '↻ INSPECT SEAL (F)', {
+      const flipBtn = this.add.text(-130, 168, this.letterFlipped ? '↺ VIEW FRONT (F)' : '↻ INSPECT SEAL (F)', {
         fontFamily: 'monospace',
         fontSize: '14px',
         fontStyle: 'bold',
@@ -402,7 +402,7 @@ export class HudScene extends Phaser.Scene {
       buttons.push(flipBtn);
     }
 
-    const closeBtn = this.add.text(entry.backNote ? 150 : 0, 156, 'SEAL & CONTINUE (E)', {
+    const closeBtn = this.add.text(entry.backNote ? 150 : 0, 168, 'SEAL & CONTINUE (E)', {
       fontFamily: 'monospace',
       fontSize: '14px',
       fontStyle: 'bold',
