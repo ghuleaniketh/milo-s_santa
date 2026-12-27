@@ -350,7 +350,7 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.uiLocked || pointer.y < 100) return;
-      const inTouchZone = pointer.y > GAME_HEIGHT - 205 && (pointer.x < 245 || pointer.x > GAME_WIDTH - 245);
+      const inTouchZone = pointer.y > GAME_HEIGHT - 255 && (pointer.x < 290 || pointer.x > GAME_WIDTH - 290);
       if (inTouchZone && (this.sys.game.device.input.touch || navigator.maxTouchPoints > 0)) return;
       this.tryThrowSeal(pointer);
     });
