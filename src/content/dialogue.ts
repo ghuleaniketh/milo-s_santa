@@ -7,6 +7,75 @@ export interface DialogueLine {
 }
 
 export const DIALOGUE_SCRIPTS: Record<string, DialogueLine[]> = {
+  north_pole_calm: [
+    {
+      speaker: 'Narrator',
+      role: 'North Pole · 5 Days Before Christmas',
+      portrait: 'narrator',
+      text: 'Deep inside the North Pole Workshop, warm lanterns glowed over stacks of crimson wish letters and golden toys…',
+      accent: '#ffcf70'
+    },
+    {
+      speaker: 'Santa',
+      role: 'Sorting Wish Letters',
+      portrait: 'santa',
+      text: 'Ho ho ho! Every wish letter from Pinepost Village to Cape Town is almost packed — especially young Milo’s letter!',
+      accent: '#e04f5f'
+    },
+    {
+      speaker: 'Tinsel',
+      role: 'Workshop Elf',
+      portrait: 'elf',
+      text: 'Wait, Santa! Did you hear thunder? The northern sky just turned pitch-violet!',
+      accent: '#57b887'
+    }
+  ],
+  north_pole_attack: [
+    {
+      speaker: 'Black Santa',
+      role: 'Storming the Workshop!',
+      portrait: 'black_santa',
+      text: 'ENOUGH CHEER! NO GIFTS! NO LETTERS! TONIGHT I CLAIM THE NORTH POLE AND EXTINGUISH CHRISTMAS FOREVER!',
+      accent: '#bc82f2'
+    },
+    {
+      speaker: 'Santa',
+      role: 'Shielding the Workshop',
+      portrait: 'santa',
+      text: 'Stop right there, Black Santa! You cannot steal the joy of children around the world!',
+      accent: '#e04f5f'
+    }
+  ],
+  north_pole_escape: [
+    {
+      speaker: 'Santa',
+      role: 'Holding Back the Attack',
+      portrait: 'santa',
+      text: 'Dasher! Tinsel! Don’t look back — I’ll hold him off as long as I can!',
+      accent: '#e04f5f'
+    },
+    {
+      speaker: 'Santa',
+      role: 'Urgent Plea',
+      portrait: 'santa',
+      text: 'Fly straight to Pinepost Village and CALL MILO! He’s our bravest little courier — tell him what happened and bring him back here!',
+      accent: '#ffcf70'
+    },
+    {
+      speaker: 'Tinsel',
+      role: 'Wrapped in Velvet Ribbon',
+      portrait: 'elf',
+      text: 'B-but Santa—! Hold on! We’ll bring Milo back right away!',
+      accent: '#57b887'
+    },
+    {
+      speaker: 'Dasher',
+      role: 'Leaping Into the Blizzard',
+      portrait: 'dasher',
+      text: 'Hold the workshop, Santa! We’re going to get Milo!',
+      accent: '#d98a4b'
+    }
+  ],
   prologue_sleep: [
     {
       speaker: 'Narrator',
@@ -272,6 +341,15 @@ export const DIALOGUE_SCRIPTS: Record<string, DialogueLine[]> = {
       portrait: 'santa',
       text: 'HO HO HO! The sack is open — every single gift and wish letter is safe! You saved Christmas, Milo! Come on, Dasher — let’s get this hero home before sunrise!',
       accent: '#e04f5f'
+    }
+  ],
+  ending_farewell: [
+    {
+      speaker: 'Santa',
+      role: 'North Pole · Peace Restored',
+      portrait: 'santa',
+      text: 'Sweet dreams, Milo… Merry Christmas to our bravest hero!',
+      accent: '#ffcf70'
     }
   ],
   ending_wakeup: [

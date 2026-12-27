@@ -1,6 +1,6 @@
 import { SaveSystem } from './SaveSystem';
 
-type MusicMood = 'title' | 'north' | 'workshop' | 'flight' | 'south' | 'boss' | 'ending';
+type MusicMood = 'title' | 'north' | 'workshop' | 'flight' | 'south' | 'boss' | 'ending' | 'north_calm' | 'invasion' | 'urgent_flight';
 
 const NOTE_FREQ: Record<string, number> = {
   C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
@@ -51,6 +51,24 @@ const MELODIES: Record<MusicMood, { bpm: number; wave: OscillatorType; bass: str
     wave: 'sine',
     bass: ['C3', 'G3', 'F3', 'C4', 'G3', 'B3', 'C3', 'G3'],
     lead: ['G4', 'C5', 'E5', 'G5', 'A5', 'G5', 'F5', 'E5', 'D5', 'G5', 'B5', 'A5', 'G5', 'E5', 'C5', 'R']
+  },
+  north_calm: {
+    bpm: 108,
+    wave: 'sine',
+    bass: ['F3', 'C4', 'D3', 'Bb3', 'C3', 'G3', 'F3', 'C4'],
+    lead: ['C5', 'F5', 'A5', 'G5', 'F5', 'D5', 'C5', 'R', 'Bb4', 'D5', 'F5', 'E5', 'C5', 'A4', 'F4', 'R']
+  },
+  invasion: {
+    bpm: 148,
+    wave: 'sawtooth',
+    bass: ['D3', 'D3', 'Bb3', 'A3', 'G3', 'G3', 'A3', 'D3'],
+    lead: ['D5', 'R', 'F5', 'E5', 'D5', 'Bb4', 'A4', 'R', 'G4', 'Bb4', 'D5', 'C5', 'A4', 'G4', 'D4', 'R']
+  },
+  urgent_flight: {
+    bpm: 138,
+    wave: 'triangle',
+    bass: ['A3', 'E3', 'F3', 'C4', 'D3', 'A3', 'E3', 'E3'],
+    lead: ['A4', 'C5', 'E5', 'A5', 'G5', 'E5', 'F5', 'R', 'D5', 'F5', 'A5', 'G5', 'E5', 'C5', 'A4', 'R']
   }
 };
 
@@ -115,7 +133,7 @@ class ProceduralAudio {
         const gain = this.ctx.createGain();
         osc.type = cfg.wave;
         osc.frequency.setValueAtTime(freq, now);
-        const vol = this.mood === 'boss' ? 0.045 : 0.085;
+        const vol = (this.mood === 'boss' || this.mood === 'invasion') ? 0.045 : 0.085;
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
@@ -242,6 +260,14 @@ class ProceduralAudio {
         this.tone(659.25, 659.25, 0.22, 'sine', 0.22, 0.13);
         this.tone(783.99, 783.99, 0.24, 'sine', 0.22, 0.26);
         this.tone(1046.5, 1046.5, 0.55, 'sine', 0.25, 0.39);
+        break;
+      case 'thunderCrack':
+        this.tone(130, 42, 0.45, 'sawtooth', 0.24, 0);
+        this.tone(260, 58, 0.32, 'square', 0.14, 0.03);
+        break;
+      case 'magicBind':
+        this.tone(440, 210, 0.22, 'sawtooth', 0.14, 0);
+        this.tone(880, 620, 0.18, 'triangle', 0.14, 0.07);
         break;
     }
   }

@@ -214,7 +214,9 @@ export class HudScene extends Phaser.Scene {
 
     const dayId = (this.registry.get(REGISTRY.CURRENT_DAY) as string) ?? 'day5';
     const meta = CHAPTERS.find((c) => c.id === dayId) ?? CHAPTERS[0];
-    if (dayId === 'prologue') {
+    if (dayId === 'north_intro') {
+      this.dayBadge.setText('OPENING · North Pole Workshop');
+    } else if (dayId === 'prologue') {
       this.dayBadge.setText('PROLOGUE · Christmas Eve · Milo’s Room');
     } else if (dayId === 'ending') {
       this.dayBadge.setText('EPILOGUE · Dec 25 · Christmas Morning');

@@ -99,39 +99,59 @@ export class EndingScene extends Phaser.Scene {
         this.time.delayedCall(60, startEnding);
         return;
       }
-      this.time.delayedCall(650, () => {
-        bed.setVisible(false);
-        this.add.rectangle(400, 505, 190, 44, 0x52311f).setStrokeStyle(4, 0x14101c);
-        this.add.rectangle(318, 476, 30, 88, 0x8f5630).setStrokeStyle(4, 0x14101c);
-        this.add.rectangle(486, 488, 24, 64, 0x8f5630).setStrokeStyle(4, 0x14101c);
-        this.add.rectangle(355, 482, 46, 26, 0xf4f9ff).setStrokeStyle(3, 0x14101c);
-        this.add.rectangle(420, 492, 118, 36, 0xc83546).setStrokeStyle(4, 0x14101c);
-        milo.setAlpha(1);
-        this.tweens.add({ targets: milo, y: 446, duration: 240, yoyo: true, ease: 'Back.easeOut' });
-        this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
-          lines: DIALOGUE_SCRIPTS.ending_wakeup,
-          onComplete: () => {
-            // Milo runs happily over to the Christmas tree gift!
-            milo.setTexture('milo_run1');
-            this.tweens.add({
-              targets: milo,
-              x: 910,
-              duration: 950,
-              ease: 'Sine.easeInOut',
-              onComplete: () => {
-                milo.setTexture('milo_idle');
-                AudioSystem.play('letterCollect');
-                this.game.events.emit(EVENTS.OPEN_LETTER, {
-                  entry: GIFT_TAG_LETTER,
-                  stampOverride: 'APPROVED!',
-                  onComplete: () => {
-                    this.showSummaryCard();
-                  }
-                });
-              }
-            });
-          }
-        });
+      // Beat 1: Quick golden North Pole farewell shimmer from Santa, Dasher & Tinsel!
+      const farewell = this.add.container(0, 0).setDepth(75);
+      const fwBg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x102242, 0.96);
+      const fwTree = this.add.image(GAME_WIDTH / 2, 360, 'gift_tree').setScale(1.65);
+      const fwSanta = this.add.image(GAME_WIDTH / 2 - 140, 412, 'santa').setScale(1.45);
+      const fwDasher = this.add.image(GAME_WIDTH / 2 + 120, 418, 'dasher').setScale(1.3);
+      const fwElf = this.add.image(GAME_WIDTH / 2 + 215, 424, 'elf').setScale(1.2);
+      farewell.add([fwBg, fwTree, fwSanta, fwDasher, fwElf]);
+
+      this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
+        lines: DIALOGUE_SCRIPTS.ending_farewell,
+        onComplete: () => {
+          this.tweens.add({
+            targets: farewell,
+            alpha: 0,
+            duration: 520,
+            onComplete: () => {
+              farewell.destroy();
+              bed.setVisible(false);
+              this.add.rectangle(400, 505, 190, 44, 0x52311f).setStrokeStyle(4, 0x14101c);
+              this.add.rectangle(318, 476, 30, 88, 0x8f5630).setStrokeStyle(4, 0x14101c);
+              this.add.rectangle(486, 488, 24, 64, 0x8f5630).setStrokeStyle(4, 0x14101c);
+              this.add.rectangle(355, 482, 46, 26, 0xf4f9ff).setStrokeStyle(3, 0x14101c);
+              this.add.rectangle(420, 492, 118, 36, 0xc83546).setStrokeStyle(4, 0x14101c);
+              milo.setAlpha(1);
+              this.tweens.add({ targets: milo, y: 446, duration: 240, yoyo: true, ease: 'Back.easeOut' });
+              this.game.events.emit(EVENTS.SHOW_DIALOGUE, {
+                lines: DIALOGUE_SCRIPTS.ending_wakeup,
+                onComplete: () => {
+                  // Milo runs happily over to the Christmas tree gift!
+                  milo.setTexture('milo_run1');
+                  this.tweens.add({
+                    targets: milo,
+                    x: 910,
+                    duration: 950,
+                    ease: 'Sine.easeInOut',
+                    onComplete: () => {
+                      milo.setTexture('milo_idle');
+                      AudioSystem.play('letterCollect');
+                      this.game.events.emit(EVENTS.OPEN_LETTER, {
+                        entry: GIFT_TAG_LETTER,
+                        stampOverride: 'APPROVED!',
+                        onComplete: () => {
+                          this.showSummaryCard();
+                        }
+                      });
+                    }
+                  });
+                }
+              });
+            }
+          });
+        }
       });
     };
     startEnding();
@@ -193,7 +213,7 @@ export class EndingScene extends Phaser.Scene {
     replayBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       AudioSystem.play('uiClick');
       this.scene.stop('HudScene');
-      this.scene.start('BedScene');
+      this.scene.start('NorthPoleIntroScene');
     });
 
     c.add([card, head, body, stats, titleBtn, replayBtn]);

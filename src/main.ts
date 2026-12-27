@@ -3,6 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH, PHYSICS } from './config/constants';
 import { BootScene } from './scenes/BootScene';
 import { TitleScene } from './scenes/TitleScene';
 import { BedScene } from './scenes/BedScene';
+import { NorthPoleIntroScene } from './scenes/NorthPoleIntroScene';
 import { GameScene } from './scenes/GameScene';
 import { SleighScene } from './scenes/SleighScene';
 import { HudScene } from './scenes/HudScene';
@@ -37,7 +38,7 @@ const config: Phaser.Types.Core.GameConfig = {
   input: {
     activePointers: 3
   },
-  scene: [BootScene, TitleScene, BedScene, GameScene, SleighScene, HudScene, EndingScene]
+  scene: [BootScene, TitleScene, NorthPoleIntroScene, BedScene, GameScene, SleighScene, HudScene, EndingScene]
 };
 
 const game = new Phaser.Game(config);

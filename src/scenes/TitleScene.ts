@@ -143,7 +143,7 @@ export class TitleScene extends Phaser.Scene {
       AudioSystem.play('uiClick');
       this.cameras.main.fadeOut(300, 10, 18, 34);
       this.time.delayedCall(310, () => {
-        this.scene.start('BedScene');
+        this.scene.start('NorthPoleIntroScene');
       });
     });
 
@@ -340,7 +340,16 @@ export class TitleScene extends Phaser.Scene {
       drawer.add(card);
     });
 
-    const proBtn = this.add.text(-135, 224, '▶ PROLOGUE (BEDROOM)', {
+    const introBtn = this.add.text(-265, 224, '★ OPENING (NORTH POLE)', {
+      fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
+      backgroundColor: '#7a2548', padding: { x: 14, y: 8 }
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    introBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      AudioSystem.play('uiClick');
+      this.scene.start('NorthPoleIntroScene');
+    });
+
+    const proBtn = this.add.text(0, 224, '▶ PROLOGUE (BEDROOM)', {
       fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
       backgroundColor: '#2b517a', padding: { x: 14, y: 8 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
@@ -349,7 +358,7 @@ export class TitleScene extends Phaser.Scene {
       this.scene.start('BedScene');
     });
 
-    const endBtn = this.add.text(135, 224, '★ ENDING (MORNING)', {
+    const endBtn = this.add.text(265, 224, '★ ENDING (MORNING)', {
       fontFamily: 'monospace', fontSize: '13px', fontStyle: 'bold', color: '#f7ebd2',
       backgroundColor: '#1f7a5c', padding: { x: 14, y: 8 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
@@ -357,7 +366,7 @@ export class TitleScene extends Phaser.Scene {
       AudioSystem.play('uiClick');
       this.scene.start('EndingScene');
     });
-    drawer.add([proBtn, endBtn]);
+    drawer.add([introBtn, proBtn, endBtn]);
 
     this.chapterDrawer = drawer;
   }
