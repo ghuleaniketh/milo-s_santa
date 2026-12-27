@@ -68,13 +68,14 @@ export class TravelToMiloScene extends Phaser.Scene {
       this.tweens.add({ targets: tree, x: tree.x - 220, duration: 4800, ease: 'Linear' });
     }
 
-    // Milo's cozy cottage gliding in from the right!
+    // Milo's cozy cottage + signpost gliding in from the right!
     const village = this.add.container(GAME_WIDTH + 220, 540).setDepth(8);
     const vGlow = safePointGlow(this, 0, 10, 0xffbe5c, 130, 0.35);
     const cottage = this.add.image(0, 0, 'cottage').setScale(1.15);
     const vTree = this.add.image(-130, 6, 'pine_tree').setScale(0.92);
+    const vSign = this.add.image(-205, 22, 'signpost_pinepost').setScale(0.95);
     const vLantern = this.add.image(118, 12, 'lantern').setScale(0.85);
-    village.add([vGlow, vTree, cottage, vLantern]);
+    village.add([vGlow, vTree, vSign, cottage, vLantern]);
     this.tweens.add({
       targets: village,
       x: 1020,
@@ -82,10 +83,10 @@ export class TravelToMiloScene extends Phaser.Scene {
       ease: 'Sine.easeOut'
     });
 
-    // Dasher & ribbon-tied Tinsel flying across the snowy sky!
+    // Dasher (galloping mid-air with trailing scarf!) & ribbon-tied Tinsel flying across the snowy sky!
     const duo = this.add.container(140, 290).setDepth(14);
-    const dasher = this.add.image(0, 0, 'dasher').setScale(1.3);
-    const tinsel = this.add.image(-42, -26, 'elf_tied').setScale(1.02);
+    const dasher = this.add.image(0, 0, 'dasher_flight').setScale(1.32);
+    const tinsel = this.add.image(-28, -28, 'elf_tied').setScale(1.0);
     duo.add([tinsel, dasher]);
 
     // Golden trail behind Dasher & Tinsel

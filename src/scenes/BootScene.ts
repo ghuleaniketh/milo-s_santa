@@ -11,6 +11,7 @@ const PIXEL_ASSET_KEYS = [
   'milo_jump',
   'milo_glide',
   'dasher',
+  'dasher_flight',
   'elf',
   'elf_tied',
   'elf_helper',
@@ -46,6 +47,7 @@ const PIXEL_ASSET_KEYS = [
   'mail_ring',
   // Landmarks
   'cottage',
+  'signpost_pinepost',
   'pine_tree',
   'south_crystal',
   'moon_crescent',
