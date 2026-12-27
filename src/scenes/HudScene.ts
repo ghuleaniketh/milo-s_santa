@@ -503,8 +503,29 @@ export class HudScene extends Phaser.Scene {
       this.togglePauseMenu();
       this.game.events.emit(EVENTS.REQUEST_TITLE);
     });
+    const fsBtn = makeRow(152, document.fullscreenElement ? 'EXIT FULLSCREEN' : '⛶ FULLSCREEN', 0x5c3624, () => {
+      try {
+        if (document.fullscreenElement) {
+          void document.exitFullscreen?.().catch(() => {});
+        } else {
+          void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' } as FullscreenOptions).catch(() => {});
+        }
+      } catch {
+        // Ignore if unsupported.
+      }
+      this.togglePauseMenu();
+    });
 
-    c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn]);
+    c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn, fsBtn]);
+    card.setSize(440, 396);
+    inner.setSize(422, 378);
+    title.setY(-140);
+    hLeft.setY(-170);
+    hRight.setY(-170);
+    resumeBtn.setY(-68);
+    restartBtn.setY(-6);
+    titleBtn.setY(56);
+    fsBtn.setY(118);
     this.pauseOverlay = c;
   }
 

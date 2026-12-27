@@ -128,6 +128,7 @@ export class TitleScene extends Phaser.Scene {
     this.makeButton(GAME_WIDTH / 2, 336, 330, 62, 'PLAY STORY MODE', 0xc83546, 0xffcf70, () => {
       AudioSystem.unlock();
       AudioSystem.play('uiClick');
+      this.enterMobileFullscreen();
       this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
       this.cameras.main.fadeOut(300, 10, 18, 34);
       this.time.delayedCall(310, () => {
@@ -163,7 +164,24 @@ export class TitleScene extends Phaser.Scene {
       { fontFamily: 'Georgia, serif', fontSize: '14px', fontStyle: 'bold', color: '#fff8e6' }
     ).setOrigin(0.5);
 
-    // Christmas bell mute button top-right
+    // Christmas bell mute button top-right + Fullscreen button (hides mobile URL bar!)
+    const fsBtn = this.add.text(GAME_WIDTH - 84, 38, '⛶ FULL', {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      fontStyle: 'bold',
+      color: '#ffcf70',
+      backgroundColor: '#102238',
+      padding: { x: 10, y: 8 }
+    }).setOrigin(1, 0.5).setInteractive({ useHandCursor: true });
+    fsBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      AudioSystem.play('uiClick');
+      if (document.fullscreenElement) {
+        void document.exitFullscreen?.().catch(() => {});
+      } else {
+        this.enterMobileFullscreen(true);
+      }
+    });
+
     const muteBtn = this.add.image(GAME_WIDTH - 42, 38, AudioSystem.isMuted() ? 'ui_sound_off' : 'ui_sound_on')
       .setInteractive({ useHandCursor: true });
     muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => muteBtn.setScale(1.08));
@@ -219,7 +237,26 @@ export class TitleScene extends Phaser.Scene {
     return c;
   }
 
+  private enterMobileFullscreen(force = false): void {
+    const isTouch =
+      this.sys.game.device.input.touch ||
+      (typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0));
+    if (!force && !isTouch) return;
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        void el.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions).then(() => {
+          const orient = screen.orientation as unknown as { lock?: (mode: string) => Promise<void> };
+          orient?.lock?.('landscape').catch(() => {});
+        }).catch(() => {});
+      }
+    } catch {
+      // Ignore browsers that disallow programmatic fullscreen.
+    }
+  }
+
   private startChapter(ch: ChapterMeta): void {
+    this.enterMobileFullscreen();
     this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
     this.cameras.main.fadeOut(300, 10, 18, 34);
     this.time.delayedCall(310, () => {

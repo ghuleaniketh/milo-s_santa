@@ -34,7 +34,7 @@
       }
       #game-container {
         width: 100vw;
-        height: 100vh;
+        height: 100dvh;
         overflow: hidden;
         display: flex;
         align-items: center;
@@ -55,20 +55,56 @@
           height: calc(100vw * 9 / 16) !important;
         }
         #rotate-hint {
-          display: block;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
           position: fixed;
-          bottom: 18px;
-          left: 50%;
-          transform: translateX(-50%);
-          background: rgba(16, 34, 56, 0.94);
+          inset: 0;
+          background: rgba(9, 17, 36, 0.94);
+          color: #f7ebd2;
+          padding: 24px;
+          text-align: center;
+          font-family: Georgia, serif;
+          z-index: 999;
+        }
+        #rotate-hint.dismissed {
+          display: none;
+        }
+        #rotate-card {
+          max-width: 340px;
+          background: #102238;
+          border: 3px solid #ffcf70;
+          border-radius: 16px;
+          padding: 22px 20px;
+          box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+        }
+        #rotate-icon {
+          font-size: 40px;
+          margin-bottom: 8px;
           color: #ffcf70;
+        }
+        #rotate-title {
+          font-size: 18px;
+          font-weight: bold;
+          color: #ffcf70;
+          margin-bottom: 8px;
+        }
+        #rotate-sub {
+          font-size: 14px;
+          color: #d9eeff;
+          line-height: 1.4;
+          margin-bottom: 14px;
+        }
+        #rotate-dismiss {
+          background: #c83546;
+          color: #f7ebd2;
           border: 2px solid #ffcf70;
-          border-radius: 10px;
+          border-radius: 8px;
           padding: 8px 16px;
           font: bold 13px Georgia, serif;
-          z-index: 999;
-          pointer-events: none;
-          white-space: nowrap;
+          cursor: pointer;
         }
       }
       #noscript-msg {
@@ -80,7 +116,14 @@
   </head>
   <body>
     <div id="game-container"></div>
-    <div id="rotate-hint">↻ Rotate phone to landscape for fullscreen play</div>
+    <div id="rotate-hint">
+      <div id="rotate-card">
+        <div id="rotate-icon">📱 ↻</div>
+        <div id="rotate-title">ROTATE TO LANDSCAPE</div>
+        <div id="rotate-sub">Please turn your phone sideways for full-screen gameplay and crisp controls!</div>
+        <button id="rotate-dismiss" onclick="document.getElementById('rotate-hint').classList.add('dismissed')">Continue Anyway</button>
+      </div>
+    </div>
     <noscript>
       <div id="noscript-msg">Please enable JavaScript to play Postmark: South Pole.</div>
     </noscript>
