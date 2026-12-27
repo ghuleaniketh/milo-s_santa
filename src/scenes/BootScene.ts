@@ -83,7 +83,12 @@ const PIXEL_ASSET_KEYS = [
   'bg_title',
   'bg_ending',
   'ui_heart',
-  'ui_letter'
+  'ui_heart_empty',
+  'ui_letter',
+  'ui_holly',
+  'ui_compass_ornament',
+  'ui_sound_on',
+  'ui_sound_off'
 ] as const;
 
 export class BootScene extends Phaser.Scene {

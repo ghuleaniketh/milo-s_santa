@@ -14,13 +14,13 @@ export interface TouchInputState {
 }
 
 export class HudScene extends Phaser.Scene {
-  private heartsText!: Phaser.GameObjects.Text;
+  private heartIcons: Phaser.GameObjects.Image[] = [];
   private dayBadge!: Phaser.GameObjects.Text;
   private letterText!: Phaser.GameObjects.Text;
   private objectiveText!: Phaser.GameObjects.Text;
   private compassNeedle!: Phaser.GameObjects.Container;
   private compassLabel!: Phaser.GameObjects.Text;
-  private muteBtn!: Phaser.GameObjects.Text;
+  private muteBtn!: Phaser.GameObjects.Image;
   private bossBarGroup!: Phaser.GameObjects.Container;
   private bossBarFill!: Phaser.GameObjects.Rectangle;
   private bossTitleText!: Phaser.GameObjects.Text;
@@ -46,6 +46,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   init(): void {
+    this.heartIcons = [];
     this.currentIsSouth = false;
     this.dialogueQueue = [];
     this.dialogueIdx = 0;
@@ -60,50 +61,53 @@ export class HudScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Top-left panel: Hearts + Day Postmark + Letters
-    this.add.rectangle(18, 16, 372, 68, 0x0c182e, 0.82).setOrigin(0, 0).setRounded(12).setStrokeStyle(2, PALETTE.GOLD, 0.78);
+    // Top-left Christmas HUD card: Pixel Hearts + Day Postmark + Gift-Tag Letters
+    this.add.rectangle(18, 14, 386, 70, 0x102238, 0.9).setOrigin(0, 0).setRounded(12).setStrokeStyle(2.5, PALETTE.GOLD, 0.9);
+    this.add.rectangle(22, 18, 378, 62, 0x102238, 0).setOrigin(0, 0).setRounded(9).setStrokeStyle(1.5, PALETTE.CRIMSON, 0.75);
+    this.add.image(22, 16, 'ui_holly').setDepth(5);
 
-    this.heartsText = this.add.text(32, 26, '♥ ♥ ♥ ♥', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '21px',
-      color: '#ff5d73'
-    });
+    for (let i = 0; i < 4; i++) {
+      const h = this.add.image(48 + i * 34, 35, 'ui_heart').setScale(0.95);
+      this.heartIcons.push(h);
+    }
 
-    this.dayBadge = this.add.text(32, 54, 'DEC 20 · N-05', {
+    this.dayBadge = this.add.text(36, 59, 'DEC 20 · N-05', {
       fontFamily: 'monospace',
-      fontSize: '13px',
+      fontSize: '12px',
       color: '#ffcf70',
       fontStyle: 'bold'
     });
 
-    this.letterText = this.add.text(240, 38, '✉ 0/15', {
+    // Festive crimson-and-gold Wish Letter pill
+    this.add.rectangle(332, 39, 114, 32, 0xc83546, 0.95).setRounded(8).setStrokeStyle(2, PALETTE.GOLD, 0.9);
+    this.add.image(296, 39, 'ui_letter').setScale(0.9);
+    this.letterText = this.add.text(344, 39, '0/15', {
       fontFamily: 'monospace',
-      fontSize: '17px',
+      fontSize: '15px',
       color: '#f7ebd2',
-      fontStyle: 'bold',
-      backgroundColor: 'rgba(200,53,70,0.85)',
-      padding: { x: 10, y: 6 }
-    }).setOrigin(0, 0.5);
+      fontStyle: 'bold'
+    }).setOrigin(0.5);
 
-    // Objective pill center-top
-    this.add.rectangle(GAME_WIDTH / 2, 42, 510, 42, 0x0c182e, 0.82).setRounded(20).setStrokeStyle(1.5, 0xffffff, 0.25);
-    this.objectiveText = this.add.text(GAME_WIDTH / 2, 42, '', {
+    // Objective pill center-top with Christmas trim
+    this.add.rectangle(GAME_WIDTH / 2, 42, 510, 42, 0x102238, 0.88).setRounded(20).setStrokeStyle(2, PALETTE.GOLD, 0.55);
+    this.add.image(GAME_WIDTH / 2 - 236, 42, 'ui_holly').setScale(0.85);
+    this.objectiveText = this.add.text(GAME_WIDTH / 2 + 8, 42, '', {
       fontFamily: 'Georgia, serif',
       fontSize: '14px',
       color: '#f7ebd2',
       align: 'center'
     }).setOrigin(0.5);
 
-    // Top-right: Rotating Brass Compass + Mute + Menu
-    const compX = GAME_WIDTH - 220;
+    // Top-right: Christmas Ornament Compass + Bell Sound Icon + Holly Menu Button
+    const compX = GAME_WIDTH - 224;
     const compY = 48;
-    this.add.circle(compX, compY, 27, 0x0c182e, 0.88).setStrokeStyle(2.5, PALETTE.GOLD);
+    this.add.image(compX, compY - 5, 'ui_compass_ornament');
     this.compassNeedle = this.add.container(compX, compY);
     const northTri = this.add.triangle(0, -10, 0, -12, -5, 2, 5, 2, 0xc83546);
     const southTri = this.add.triangle(0, 10, 0, 12, -5, -2, 5, -2, 0x8ed6f2);
     const pin = this.add.circle(0, 0, 3, PALETTE.GOLD);
     this.compassNeedle.add([northTri, southTri, pin]);
-    this.compassLabel = this.add.text(compX, compY + 35, 'N', {
+    this.compassLabel = this.add.text(compX, compY + 37, 'N', {
       fontFamily: 'monospace',
       fontSize: '12px',
       color: '#ffcf70',
@@ -112,27 +116,30 @@ export class HudScene extends Phaser.Scene {
       strokeThickness: 4
     }).setOrigin(0.5);
 
-    this.muteBtn = this.add.text(GAME_WIDTH - 134, 48, AudioSystem.isMuted() ? '🔇' : '🔊', {
-      fontFamily: 'monospace',
-      fontSize: '18px',
-      backgroundColor: 'rgba(12,24,46,0.85)',
-      padding: { x: 10, y: 7 }
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    this.muteBtn = this.add
+      .image(GAME_WIDTH - 148, 48, AudioSystem.isMuted() ? 'ui_sound_off' : 'ui_sound_on')
+      .setInteractive({ useHandCursor: true });
+    this.muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => this.muteBtn.setScale(1.08));
+    this.muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.muteBtn.setScale(1));
     this.muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       AudioSystem.unlock();
       const muted = AudioSystem.toggleMute();
       this.registry.set(REGISTRY.MUTED, muted);
-      this.muteBtn.setText(muted ? '🔇' : '🔊');
+      this.muteBtn.setTexture(muted ? 'ui_sound_off' : 'ui_sound_on');
     });
 
-    const pauseBtn = this.add.text(GAME_WIDTH - 66, 48, 'MENU', {
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      color: '#f7ebd2',
-      fontStyle: 'bold',
-      backgroundColor: 'rgba(12,24,46,0.85)',
-      padding: { x: 11, y: 8 }
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const pauseBtn = this.add.container(GAME_WIDTH - 68, 48);
+    const pauseBg = this.add.rectangle(0, 0, 96, 40, 0xc83546, 0.96).setRounded(10).setStrokeStyle(2.5, PALETTE.GOLD);
+    const pauseTxt = this.add.text(2, 1, 'MENU', {
+      fontFamily: 'SuperPixel, monospace',
+      fontSize: '12px',
+      color: '#f7ebd2'
+    }).setOrigin(0.5);
+    const pauseHolly = this.add.image(-38, -14, 'ui_holly').setScale(0.75);
+    pauseBtn.add([pauseBg, pauseTxt, pauseHolly]);
+    pauseBtn.setSize(96, 40).setInteractive({ useHandCursor: true });
+    pauseBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => pauseBtn.setScale(1.06));
+    pauseBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => pauseBtn.setScale(1));
     pauseBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       AudioSystem.play('uiClick');
       this.togglePauseMenu();
@@ -207,8 +214,9 @@ export class HudScene extends Phaser.Scene {
 
   private refreshFromRegistry(): void {
     const hearts = (this.registry.get(REGISTRY.HEARTS) as number) ?? 4;
-    const maxHearts = (this.registry.get(REGISTRY.MAX_HEARTS) as number) ?? 4;
-    this.heartsText.setText('♥ '.repeat(Math.max(0, hearts)) + '♡ '.repeat(Math.max(0, maxHearts - hearts)));
+    this.heartIcons.forEach((h, idx) => {
+      h.setTexture(idx < hearts ? 'ui_heart' : 'ui_heart_empty');
+    });
 
     const dayId = (this.registry.get(REGISTRY.CURRENT_DAY) as string) ?? 'day5';
     const meta = CHAPTERS.find((c) => c.id === dayId) ?? CHAPTERS[0];
@@ -225,7 +233,7 @@ export class HudScene extends Phaser.Scene {
     }
 
     const letters = (this.registry.get(REGISTRY.COLLECTED_LETTERS) as string[]) ?? [];
-    this.letterText.setText(`✉ ${letters.length}/15`);
+    this.letterText.setText(`${letters.length}/15`);
 
     const obj = (this.registry.get(REGISTRY.OBJECTIVE) as string) ?? meta.subtitle;
     this.objectiveText.setText(obj);
@@ -444,23 +452,28 @@ export class HudScene extends Phaser.Scene {
 
     const c = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2).setDepth(90);
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x050b18, 0.72).setInteractive();
-    const card = this.add.rectangle(0, 0, 420, 320, 0xf7ebd2, 0.98).setRounded(16).setStrokeStyle(4, PALETTE.CRIMSON);
-    const title = this.add.text(0, -108, 'PAUSED', {
-      fontFamily: 'Georgia, serif',
-      fontSize: '30px',
-      fontStyle: 'bold',
-      color: '#261d1d'
+    const card = this.add.rectangle(0, 0, 440, 336, 0xf7ebd2, 1).setRounded(18).setStrokeStyle(4, PALETTE.CRIMSON);
+    const inner = this.add.rectangle(0, 0, 422, 318, 0xf7ebd2, 0).setRounded(13).setStrokeStyle(2, PALETTE.GOLD, 0.85);
+    const hLeft = this.add.image(-188, -142, 'ui_holly').setScale(1.1);
+    const hRight = this.add.image(188, -142, 'ui_holly').setScale(1.1);
+    const title = this.add.text(0, -112, 'PAUSED', {
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '24px',
+      color: '#c83546'
     }).setOrigin(0.5);
 
-    const makeRow = (y: number, label: string, color: string, action: () => void) => {
-      const btn = this.add.text(0, y, label, {
-        fontFamily: 'monospace',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: '#f7ebd2',
-        backgroundColor: color,
-        padding: { x: 26, y: 11 }
-      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const makeRow = (y: number, label: string, fillHex: number, action: () => void) => {
+      const btn = this.add.container(0, y);
+      const bg = this.add.rectangle(0, 0, 290, 46, fillHex, 1).setRounded(10).setStrokeStyle(2.5, PALETTE.GOLD);
+      const txt = this.add.text(0, 1, label, {
+        fontFamily: 'SuperPixel, monospace',
+        fontSize: '12px',
+        color: '#f7ebd2'
+      }).setOrigin(0.5);
+      btn.add([bg, txt]);
+      btn.setSize(290, 46).setInteractive({ useHandCursor: true });
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => btn.setScale(1.05));
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => btn.setScale(1));
       btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
         AudioSystem.play('uiClick');
         action();
@@ -468,17 +481,17 @@ export class HudScene extends Phaser.Scene {
       return btn;
     };
 
-    const resumeBtn = makeRow(-36, 'RESUME GAME', '#1f7a5c', () => this.togglePauseMenu());
-    const restartBtn = makeRow(28, 'RESTART CHAPTER', '#2b517a', () => {
+    const resumeBtn = makeRow(-36, 'RESUME GAME', 0x1f7a5c, () => this.togglePauseMenu());
+    const restartBtn = makeRow(28, 'RESTART CHAPTER', 0x2b517a, () => {
       this.togglePauseMenu();
       this.game.events.emit(EVENTS.REQUEST_RESTART);
     });
-    const titleBtn = makeRow(92, 'TITLE / CHAPTERS', '#c83546', () => {
+    const titleBtn = makeRow(92, 'TITLE / CHAPTERS', 0xc83546, () => {
       this.togglePauseMenu();
       this.game.events.emit(EVENTS.REQUEST_TITLE);
     });
 
-    c.add([dim, card, title, resumeBtn, restartBtn, titleBtn]);
+    c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn]);
     this.pauseOverlay = c;
   }
 

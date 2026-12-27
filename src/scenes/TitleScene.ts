@@ -168,22 +168,16 @@ export class TitleScene extends Phaser.Scene {
       { fontFamily: 'monospace', fontSize: '13px', color: '#f7ebd2' }
     ).setOrigin(0.5);
 
-    // Mute button top-right
-    const muteBtn = this.add.text(GAME_WIDTH - 24, 22, AudioSystem.isMuted() ? '🔇 MUTED' : '🔊 SOUND ON', {
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      color: '#ffcf70',
-      backgroundColor: 'rgba(12,24,46,0.75)',
-      padding: { x: 12, y: 7 }
-    })
-      .setOrigin(1, 0)
+    // Christmas bell mute button top-right
+    const muteBtn = this.add.image(GAME_WIDTH - 42, 38, AudioSystem.isMuted() ? 'ui_sound_off' : 'ui_sound_on')
       .setInteractive({ useHandCursor: true });
-
+    muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => muteBtn.setScale(1.08));
+    muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => muteBtn.setScale(1));
     muteBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
       AudioSystem.unlock();
       const muted = AudioSystem.toggleMute();
       this.registry.set(REGISTRY.MUTED, muted);
-      muteBtn.setText(muted ? '🔇 MUTED' : '🔊 SOUND ON');
+      muteBtn.setTexture(muted ? 'ui_sound_off' : 'ui_sound_on');
     });
 
     // Version stamp top-left
@@ -206,13 +200,15 @@ export class TitleScene extends Phaser.Scene {
   ): Phaser.GameObjects.Container {
     const c = this.add.container(x, y);
     const bg = this.add.rectangle(0, 0, w, h, fillColor, 0.96).setRounded(12).setStrokeStyle(2.5, borderColor);
-    const txt = this.add.text(0, 0, label, {
+    const inner = this.add.rectangle(0, 0, w - 10, h - 10, fillColor, 0).setRounded(9).setStrokeStyle(1, 0xffcf70, 0.55);
+    const hollyL = this.add.image(-w / 2 + 16, -h / 2 + 12, 'ui_holly').setScale(0.8);
+    const txt = this.add.text(0, 1, label, {
       fontFamily: label.includes('15') ? 'Georgia, serif' : 'SuperPixel, Georgia, serif',
       fontSize: h > 52 ? '17px' : '12px',
       fontStyle: label.includes('15') ? 'bold' : 'normal',
       color: '#f7ebd2'
     }).setOrigin(0.5);
-    c.add([bg, txt]);
+    c.add([bg, inner, hollyL, txt]);
     c.setSize(w, h);
     c.setInteractive({ useHandCursor: true });
 
