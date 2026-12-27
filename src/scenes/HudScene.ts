@@ -39,6 +39,7 @@ export class HudScene extends Phaser.Scene {
 
   private pauseOverlay?: Phaser.GameObjects.Container;
   private touchGroup?: Phaser.GameObjects.Container;
+  private touchSizeKey: 'S' | 'M' | 'L' | 'XL' = 'L';
   private currentIsSouth = false;
   private touchState: TouchInputState = { left: false, right: false, up: false, down: false, jump: false, action: false };
 
@@ -58,6 +59,8 @@ export class HudScene extends Phaser.Scene {
     this.letterDone = undefined;
     this.pauseOverlay = undefined;
     this.touchGroup = undefined;
+    const savedSize = typeof localStorage !== 'undefined' ? localStorage.getItem('postmark_touch_size') : null;
+    this.touchSizeKey = (savedSize === 'S' || savedSize === 'M' || savedSize === 'L' || savedSize === 'XL') ? savedSize : 'L';
     this.toastTween = undefined;
     this.touchState = { left: false, right: false, up: false, down: false, jump: false, action: false };
   }
@@ -515,17 +518,30 @@ export class HudScene extends Phaser.Scene {
       }
       this.togglePauseMenu();
     });
+    const padSizeBtn = makeRow(180, `TOUCH PAD: ${this.touchSizeKey}`, 0x3b2d54, () => {
+      const order: Array<'S' | 'M' | 'L' | 'XL'> = ['S', 'M', 'L', 'XL'];
+      this.touchSizeKey = order[(order.indexOf(this.touchSizeKey) + 1) % order.length];
+      try {
+        localStorage.setItem('postmark_touch_size', this.touchSizeKey);
+      } catch {
+        // Ignore storage errors.
+      }
+      this.createTouchControls();
+      this.togglePauseMenu();
+      this.togglePauseMenu();
+    });
 
-    c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn, fsBtn]);
-    card.setSize(440, 396);
-    inner.setSize(422, 378);
-    title.setY(-140);
-    hLeft.setY(-170);
-    hRight.setY(-170);
-    resumeBtn.setY(-68);
-    restartBtn.setY(-6);
-    titleBtn.setY(56);
-    fsBtn.setY(118);
+    c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn, fsBtn, padSizeBtn]);
+    card.setSize(440, 452);
+    inner.setSize(422, 434);
+    title.setY(-168);
+    hLeft.setY(-198);
+    hRight.setY(-198);
+    resumeBtn.setY(-98);
+    restartBtn.setY(-38);
+    titleBtn.setY(22);
+    fsBtn.setY(82);
+    padSizeBtn.setY(142);
     this.pauseOverlay = c;
   }
 
@@ -582,13 +598,17 @@ export class HudScene extends Phaser.Scene {
   }
 
   private createTouchControls(): void {
+    this.touchGroup?.destroy();
+    const scaleMap: Record<'S' | 'M' | 'L' | 'XL', number> = { S: 0.72, M: 0.9, L: 1.08, XL: 1.28 };
+    const k = scaleMap[this.touchSizeKey] ?? 1.08;
     const emit = () => this.game.events.emit(EVENTS.TOUCH_INPUT, { ...this.touchState });
     const group = this.add.container(0, 0).setDepth(55);
-    const makePad = (x: number, y: number, label: string, key: keyof TouchInputState, size = 62, fillHex = 0x102238) => {
+    const makePad = (x: number, y: number, label: string, key: keyof TouchInputState, baseSize: number, fillHex = 0x102238) => {
+      const size = Math.round(baseSize * k);
       const btn = this.add.circle(x, y, size / 2, fillHex, 0.58).setStrokeStyle(2.5, PALETTE.GOLD, 0.9).setInteractive();
       const txt = this.add.text(x, y, label, {
         fontFamily: 'Georgia, serif',
-        fontSize: label.length > 2 ? '19px' : '22px',
+        fontSize: `${Math.round((label.length > 2 ? 17 : 19) * Math.min(1.15, k))}px`,
         color: '#f7ebd2',
         fontStyle: 'bold'
       }).setOrigin(0.5);
@@ -607,12 +627,15 @@ export class HudScene extends Phaser.Scene {
       group.add([btn, txt]);
     };
 
-    makePad(76, GAME_HEIGHT - 134, 'LEFT', 'left', 122);
-    makePad(234, GAME_HEIGHT - 134, 'RIGHT', 'right', 122);
-    makePad(155, GAME_HEIGHT - 248, 'UP', 'up', 98);
-    makePad(155, GAME_HEIGHT - 50, 'DN', 'down', 90);
-    makePad(GAME_WIDTH - 254, GAME_HEIGHT - 118, 'SEAL', 'action', 128, 0xc83546);
-    makePad(GAME_WIDTH - 96, GAME_HEIGHT - 140, 'JUMP', 'jump', 144, 0x1f7a5c);
+    makePad(Math.round(70 * k), GAME_HEIGHT - Math.round(124 * k), 'LEFT', 'left', 110);
+    makePad(Math.round(212 * k), GAME_HEIGHT - Math.round(124 * k), 'RIGHT', 'right', 110);
+    makePad(Math.round(141 * k), GAME_HEIGHT - Math.round(228 * k), 'UP', 'up', 88);
+    makePad(Math.round(141 * k), GAME_HEIGHT - Math.round(46 * k), 'DN', 'down', 82);
+    makePad(GAME_WIDTH - Math.round(234 * k), GAME_HEIGHT - Math.round(110 * k), 'SEAL', 'action', 116, 0xc83546);
+    makePad(GAME_WIDTH - Math.round(88 * k), GAME_HEIGHT - Math.round(130 * k), 'JUMP', 'jump', 130, 0x1f7a5c);
     this.touchGroup = group;
+    const dayId = (this.registry.get(REGISTRY.CURRENT_DAY) as string) ?? 'day5';
+    const gameplayActive = dayId !== 'north_intro' && dayId !== 'travel_milo' && dayId !== 'prologue' && dayId !== 'ending';
+    this.touchGroup.setVisible(gameplayActive);
   }
 }

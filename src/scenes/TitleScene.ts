@@ -164,7 +164,31 @@ export class TitleScene extends Phaser.Scene {
       { fontFamily: 'Georgia, serif', fontSize: '14px', fontStyle: 'bold', color: '#fff8e6' }
     ).setOrigin(0.5);
 
-    // Christmas bell mute button top-right + Fullscreen button (hides mobile URL bar!)
+    // Christmas bell mute button top-right + Fullscreen & Touch Pad Size buttons!
+    const order: Array<'S' | 'M' | 'L' | 'XL'> = ['S', 'M', 'L', 'XL'];
+    const curPad = ((typeof localStorage !== 'undefined' ? localStorage.getItem('postmark_touch_size') : null) as 'S' | 'M' | 'L' | 'XL' | null) ?? 'L';
+    let padIdx = Math.max(0, order.indexOf(curPad));
+    if (isTouch) {
+      const padBtn = this.add.text(GAME_WIDTH - 160, 38, `PAD: ${order[padIdx]}`, {
+        fontFamily: 'monospace',
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#ffcf70',
+        backgroundColor: '#102238',
+        padding: { x: 10, y: 8 }
+      }).setOrigin(1, 0.5).setInteractive({ useHandCursor: true });
+      padBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        AudioSystem.play('uiClick');
+        padIdx = (padIdx + 1) % order.length;
+        try {
+          localStorage.setItem('postmark_touch_size', order[padIdx]);
+        } catch {
+          // Ignore storage errors.
+        }
+        padBtn.setText(`PAD: ${order[padIdx]}`);
+      });
+    }
+
     const fsBtn = this.add.text(GAME_WIDTH - 84, 38, '⛶ FULL', {
       fontFamily: 'monospace',
       fontSize: '12px',
