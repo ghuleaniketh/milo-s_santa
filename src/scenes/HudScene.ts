@@ -585,10 +585,10 @@ export class HudScene extends Phaser.Scene {
     const emit = () => this.game.events.emit(EVENTS.TOUCH_INPUT, { ...this.touchState });
     const group = this.add.container(0, 0).setDepth(55);
     const makePad = (x: number, y: number, label: string, key: keyof TouchInputState, size = 62, fillHex = 0x102238) => {
-      const btn = this.add.circle(x, y, size / 2, fillHex, 0.72).setStrokeStyle(2.5, PALETTE.GOLD, 0.9).setInteractive();
+      const btn = this.add.circle(x, y, size / 2, fillHex, 0.58).setStrokeStyle(2.5, PALETTE.GOLD, 0.9).setInteractive();
       const txt = this.add.text(x, y, label, {
         fontFamily: 'Georgia, serif',
-        fontSize: label.length > 2 ? '16px' : '18px',
+        fontSize: label.length > 2 ? '17px' : '19px',
         color: '#f7ebd2',
         fontStyle: 'bold'
       }).setOrigin(0.5);
@@ -607,12 +607,12 @@ export class HudScene extends Phaser.Scene {
       group.add([btn, txt]);
     };
 
-    makePad(76, GAME_HEIGHT - 108, 'LEFT', 'left', 90);
-    makePad(196, GAME_HEIGHT - 108, 'RIGHT', 'right', 90);
-    makePad(136, GAME_HEIGHT - 196, 'UP', 'up', 74);
-    makePad(136, GAME_HEIGHT - 44, 'DN', 'down', 68);
-    makePad(GAME_WIDTH - 208, GAME_HEIGHT - 100, 'SEAL', 'action', 94, 0xc83546);
-    makePad(GAME_WIDTH - 88, GAME_HEIGHT - 118, 'JUMP', 'jump', 106, 0x1f7a5c);
+    makePad(72, GAME_HEIGHT - 114, 'LEFT', 'left', 102);
+    makePad(204, GAME_HEIGHT - 114, 'RIGHT', 'right', 102);
+    makePad(138, GAME_HEIGHT - 212, 'UP', 'up', 84);
+    makePad(138, GAME_HEIGHT - 44, 'DN', 'down', 76);
+    makePad(GAME_WIDTH - 224, GAME_HEIGHT - 106, 'SEAL', 'action', 106, 0xc83546);
+    makePad(GAME_WIDTH - 92, GAME_HEIGHT - 124, 'JUMP', 'jump', 120, 0x1f7a5c);
     this.touchGroup = group;
   }
 }

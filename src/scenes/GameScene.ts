@@ -350,7 +350,7 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.uiLocked || pointer.y < 100) return;
-      const inTouchZone = pointer.y > GAME_HEIGHT - 255 && (pointer.x < 290 || pointer.x > GAME_WIDTH - 290);
+      const inTouchZone = pointer.y > GAME_HEIGHT - 280 && (pointer.x < 320 || pointer.x > GAME_WIDTH - 320);
       if (inTouchZone && (this.sys.game.device.input.touch || navigator.maxTouchPoints > 0)) return;
       this.tryThrowSeal(pointer);
     });
@@ -400,13 +400,13 @@ export class GameScene extends Phaser.Scene {
         this.tweens.add({
           targets: this.player,
           alpha: 1,
-          x: door.x + 88,
+          x: this.level.spawnX,
           y: this.level.spawnY,
           duration: 540,
           ease: 'Quad.easeOut',
           onComplete: () => {
             AudioSystem.play('bellChime');
-            this.sparkEmitter.explode(14, door.x + 88, this.level.spawnY);
+            this.sparkEmitter.explode(14, this.level.spawnX, this.level.spawnY);
             this.playDialogue(this.level.introDialogue);
           }
         });
