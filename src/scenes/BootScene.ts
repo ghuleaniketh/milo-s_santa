@@ -109,7 +109,7 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, height / 2 - 2, 'Loading 8-bit Crimson Mailbag assets…', {
+      .text(width / 2, height / 2 - 2, 'Loading Crimson Mailbag assets…', {
         fontFamily: 'monospace',
         fontSize: '15px',
         color: '#ffcf70'
