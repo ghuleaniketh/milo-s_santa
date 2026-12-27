@@ -98,7 +98,8 @@ export class GameScene extends Phaser.Scene {
     this.meta = CHAPTERS.find((c) => c.id === id) ?? CHAPTERS[0];
     this.level = LEVELS[id];
 
-    this.hearts = PHYSICS.MAX_HEARTS;
+    const carried = this.registry.get(REGISTRY.HEARTS) as number | undefined;
+    this.hearts = carried && carried > 0 ? Math.min(PHYSICS.MAX_HEARTS, carried) : PHYSICS.MAX_HEARTS;
     this.spawnX = this.level.spawnX;
     this.spawnY = this.level.spawnY;
     this.uiLocked = false;
@@ -356,7 +357,10 @@ export class GameScene extends Phaser.Scene {
     const onTouch = (st: TouchInputState) => {
       this.touch = st;
     };
-    const onRestart = () => this.scene.restart({ chapterId: this.chapterId });
+    const onRestart = () => {
+      this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
+      this.scene.restart({ chapterId: this.chapterId });
+    };
     const onTitle = () => {
       this.scene.stop('HudScene');
       this.scene.start('TitleScene');
@@ -1055,7 +1059,10 @@ export class GameScene extends Phaser.Scene {
       if (this.reunionDasher) {
         this.tweens.add({ targets: this.reunionDasher, y: this.reunionDasher.y - 14, duration: 260, yoyo: true, repeat: 1 });
       }
-      this.game.events.emit(EVENTS.SHOW_TOAST, 'TINSEL FREED — OFF TO THE NORTH POLE!');
+      this.hearts = Math.min(PHYSICS.MAX_HEARTS, this.hearts + 1);
+      this.registry.set(REGISTRY.HEARTS, this.hearts);
+      this.game.events.emit(EVENTS.HUD_UPDATE);
+      this.game.events.emit(EVENTS.SHOW_TOAST, 'TINSEL FREED · +1 ♥ · OFF TO THE NORTH POLE!');
       SaveSystem.completeChapter(this.chapterId);
       SaveSystem.addTime(this.elapsed);
       AudioSystem.play('victory');
@@ -1098,6 +1105,9 @@ export class GameScene extends Phaser.Scene {
           this.playDialogue('day3_twist', () => {
             SaveSystem.completeChapter('day3');
             SaveSystem.addTime(this.elapsed);
+            this.hearts = Math.min(PHYSICS.MAX_HEARTS, this.hearts + 1);
+            this.registry.set(REGISTRY.HEARTS, this.hearts);
+            this.game.events.emit(EVENTS.HUD_UPDATE);
 
             // Step 4: Animated Sleigh Takeoff into the night sky!
             const sleigh = this.takeoffSleigh;
@@ -1146,10 +1156,13 @@ export class GameScene extends Phaser.Scene {
     this.setUiLocked(true);
     SaveSystem.completeChapter(this.chapterId);
     SaveSystem.addTime(this.elapsed);
+    this.hearts = Math.min(PHYSICS.MAX_HEARTS, this.hearts + 1);
+    this.registry.set(REGISTRY.HEARTS, this.hearts);
+    this.game.events.emit(EVENTS.HUD_UPDATE);
     AudioSystem.play('victory');
     const nextIdx = this.meta.index + 1;
     const next = CHAPTERS[nextIdx];
-    this.game.events.emit(EVENTS.SHOW_TOAST, `${this.meta.dateLabel} COMPLETE!`);
+    this.game.events.emit(EVENTS.SHOW_TOAST, `${this.meta.dateLabel} COMPLETE! +1 ♥`);
     this.cameras.main.fadeOut(420, 12, 20, 38);
     this.time.delayedCall(440, () => {
       if (next) {
@@ -1169,12 +1182,12 @@ export class GameScene extends Phaser.Scene {
     this.game.events.emit(EVENTS.HUD_UPDATE);
 
     if (this.hearts <= 0) {
-      this.hearts = PHYSICS.MAX_HEARTS;
-      this.registry.set(REGISTRY.HEARTS, this.hearts);
+      this.hearts = 0;
+      this.registry.set(REGISTRY.HEARTS, 0);
       this.game.events.emit(EVENTS.HUD_UPDATE);
-      this.game.events.emit(EVENTS.SHOW_TOAST, 'WARMING UP AT LAST MAILBOX…');
-      this.player.setPosition(this.spawnX, this.spawnY);
-      (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+      AudioSystem.play('hurt');
+      this.setUiLocked(true);
+      this.game.events.emit(EVENTS.SHOW_GAME_OVER);
     } else if (fellInPit) {
       AudioSystem.play('hurt');
       this.player.setPosition(this.spawnX, this.spawnY);

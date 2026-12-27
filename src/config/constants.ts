@@ -31,6 +31,7 @@ export const EVENTS = {
   TOGGLE_PAUSE: 'game:pause',
   REQUEST_RESTART: 'game:restart',
   REQUEST_TITLE: 'game:title',
+  SHOW_GAME_OVER: 'hud:game-over',
   MUTE_CHANGED: 'audio:mute'
 } as const;
 

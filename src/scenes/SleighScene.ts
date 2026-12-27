@@ -61,7 +61,8 @@ export class SleighScene extends Phaser.Scene {
     this.progress = 0;
     this.spawnTimer = 900;
     this.letterIdx = 0;
-    this.hearts = PHYSICS.MAX_HEARTS;
+    const carried = this.registry.get(REGISTRY.HEARTS) as number | undefined;
+    this.hearts = carried && carried > 0 ? Math.min(PHYSICS.MAX_HEARTS, carried) : PHYSICS.MAX_HEARTS;
     this.invulnMs = 0;
     this.boostCooldown = 0;
     this.sealCooldown = 0;
@@ -167,7 +168,10 @@ export class SleighScene extends Phaser.Scene {
     const onTouch = (st: TouchInputState) => {
       this.touch = st;
     };
-    const onRestart = () => this.scene.restart();
+    const onRestart = () => {
+      this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
+      this.scene.restart();
+    };
     const onTitle = () => {
       this.scene.stop('HudScene');
       this.scene.start('TitleScene');
@@ -420,17 +424,18 @@ export class SleighScene extends Phaser.Scene {
         }
         if (this.invulnMs <= 0 && Phaser.Math.Distance.Between(this.sleigh.x, this.sleigh.y, it.sprite.x, it.sprite.y) < 54) {
           this.invulnMs = 1300;
-          this.hearts = Math.max(1, this.hearts - 1);
+          this.hearts = Math.max(0, this.hearts - 1);
           this.cameras.main.shake(150, 0.008);
           AudioSystem.play('hurt');
           this.registry.set(REGISTRY.HEARTS, this.hearts);
           this.game.events.emit(EVENTS.HUD_UPDATE);
-    this.time.delayedCall(260, () => {
-      if (!this.scene.isActive('HudScene')) return;
-      this.game.events.emit(EVENTS.HUD_UPDATE);
-    });
           it.sprite.destroy();
           this.items.splice(i, 1);
+          if (this.hearts <= 0) {
+            this.setUiLocked(true);
+            this.game.events.emit(EVENTS.SHOW_GAME_OVER);
+            return;
+          }
         }
       } else if (it.kind === 'ring' && !it.collected) {
         if (Phaser.Math.Distance.Between(this.sleigh.x, this.sleigh.y, it.sprite.x, it.sprite.y) < 62) {
@@ -579,13 +584,18 @@ export class SleighScene extends Phaser.Scene {
       if (shotDown) continue;
       if (this.invulnMs <= 0 && Phaser.Math.Distance.Between(this.sleigh.x, this.sleigh.y, orb.x, orb.y) < 48) {
         this.invulnMs = 1200;
-        this.hearts = Math.max(1, this.hearts - 1);
+        this.hearts = Math.max(0, this.hearts - 1);
         this.cameras.main.shake(150, 0.008);
         AudioSystem.play('hurt');
         this.registry.set(REGISTRY.HEARTS, this.hearts);
         this.game.events.emit(EVENTS.HUD_UPDATE);
         orb.destroy();
         this.skyBossOrbs.splice(i, 1);
+        if (this.hearts <= 0) {
+          this.setUiLocked(true);
+          this.game.events.emit(EVENTS.SHOW_GAME_OVER);
+          return;
+        }
       }
     }
   }
@@ -607,6 +617,10 @@ export class SleighScene extends Phaser.Scene {
       this.tweens.add({ targets: this.skyBossSprite, alpha: 0, scale: 0.2, duration: 520, ease: 'Back.easeIn' });
     }
     AudioSystem.play('victory');
+    this.hearts = Math.min(PHYSICS.MAX_HEARTS, this.hearts + 1);
+    this.registry.set(REGISTRY.HEARTS, this.hearts);
+    this.game.events.emit(EVENTS.HUD_UPDATE);
+    this.game.events.emit(EVENTS.SHOW_TOAST, 'SKYWAY CLEARED! +1 ♥');
     SaveSystem.completeChapter('day2');
     SaveSystem.addTime(this.elapsed);
 

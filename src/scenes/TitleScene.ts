@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CHAPTERS, ChapterMeta, GAME_HEIGHT, GAME_WIDTH, PALETTE, REGISTRY } from '../config/constants';
+import { CHAPTERS, ChapterMeta, GAME_HEIGHT, GAME_WIDTH, PALETTE, PHYSICS, REGISTRY } from '../config/constants';
 import { LEVELS } from '../config/levels';
 import { SaveSystem } from '../systems/SaveSystem';
 import { AudioSystem } from '../systems/AudioSystem';
@@ -128,6 +128,7 @@ export class TitleScene extends Phaser.Scene {
     this.makeButton(GAME_WIDTH / 2, 336, 330, 62, 'PLAY STORY MODE', 0xc83546, 0xffcf70, () => {
       AudioSystem.unlock();
       AudioSystem.play('uiClick');
+      this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
       this.cameras.main.fadeOut(300, 10, 18, 34);
       this.time.delayedCall(310, () => {
         this.scene.start('NorthPoleIntroScene');
@@ -214,6 +215,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private startChapter(ch: ChapterMeta): void {
+    this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
     this.cameras.main.fadeOut(300, 10, 18, 34);
     this.time.delayedCall(310, () => {
       this.scene.start(ch.sceneKey, { chapterId: ch.id });

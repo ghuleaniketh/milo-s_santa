@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { EVENTS, GAME_HEIGHT, GAME_WIDTH, REGISTRY } from '../config/constants';
+import { EVENTS, GAME_HEIGHT, GAME_WIDTH, PHYSICS, REGISTRY } from '../config/constants';
 import { DIALOGUE_SCRIPTS } from '../content/dialogue';
 import { AudioSystem } from '../systems/AudioSystem';
 import { SaveSystem } from '../systems/SaveSystem';
@@ -27,6 +27,7 @@ export class NorthPoleIntroScene extends Phaser.Scene {
     AudioSystem.setMood('north_calm');
 
     this.registry.set(REGISTRY.CURRENT_DAY, 'north_intro');
+    this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
     this.registry.set(REGISTRY.IS_SOUTH, false);
     this.registry.set(REGISTRY.BOSS_HP, 0);
     this.registry.set(REGISTRY.BOSS_MAX_HP, 0);

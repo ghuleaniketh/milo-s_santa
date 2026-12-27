@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CHAPTERS, ChapterId, EVENTS, GAME_HEIGHT, GAME_WIDTH, PALETTE, REGISTRY } from '../config/constants';
+import { CHAPTERS, ChapterId, EVENTS, GAME_HEIGHT, GAME_WIDTH, PALETTE, PHYSICS, REGISTRY } from '../config/constants';
 import { AudioSystem } from '../systems/AudioSystem';
 import { DialogueLine } from '../content/dialogue';
 import { LetterEntry } from '../content/letters';
@@ -181,11 +181,13 @@ export class HudScene extends Phaser.Scene {
     const onLetter = (payload: { entry: LetterEntry; stampOverride?: string; onComplete?: () => void }) => {
       this.showLetter(payload.entry, payload.stampOverride, payload.onComplete);
     };
+    const onGameOver = () => this.showGameOverMenu();
 
     this.game.events.on(EVENTS.HUD_UPDATE, onHudSync);
     this.game.events.on(EVENTS.SHOW_TOAST, onToast);
     this.game.events.on(EVENTS.SHOW_DIALOGUE, onDialogue);
     this.game.events.on(EVENTS.OPEN_LETTER, onLetter);
+    this.game.events.on(EVENTS.SHOW_GAME_OVER, onGameOver);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
@@ -206,6 +208,7 @@ export class HudScene extends Phaser.Scene {
       this.game.events.off(EVENTS.SHOW_TOAST, onToast);
       this.game.events.off(EVENTS.SHOW_DIALOGUE, onDialogue);
       this.game.events.off(EVENTS.OPEN_LETTER, onLetter);
+      this.game.events.off(EVENTS.SHOW_GAME_OVER, onGameOver);
       window.removeEventListener('keydown', onKeyDown);
     });
 
@@ -492,6 +495,58 @@ export class HudScene extends Phaser.Scene {
     });
 
     c.add([dim, card, inner, hLeft, hRight, title, resumeBtn, restartBtn, titleBtn]);
+    this.pauseOverlay = c;
+  }
+
+  private showGameOverMenu(): void {
+    this.pauseOverlay?.destroy();
+    const c = this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2).setDepth(95);
+    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x050b18, 0.78).setInteractive();
+    const card = this.add.rectangle(0, 0, 440, 290, 0xf7ebd2, 1).setRounded(18).setStrokeStyle(4, PALETTE.CRIMSON);
+    const inner = this.add.rectangle(0, 0, 422, 272, 0xf7ebd2, 0).setRounded(13).setStrokeStyle(2, PALETTE.GOLD, 0.85);
+    const hLeft = this.add.image(-188, -118, 'ui_holly').setScale(1.1);
+    const hRight = this.add.image(188, -118, 'ui_holly').setScale(1.1);
+    const title = this.add.text(0, -84, 'OUT OF HEARTS!', {
+      fontFamily: 'SuperPixel, Georgia, serif',
+      fontSize: '20px',
+      color: '#c83546'
+    }).setOrigin(0.5);
+    const sub = this.add.text(0, -40, 'No revival mid-level — try this stage again!', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '15px',
+      color: '#261d1d'
+    }).setOrigin(0.5);
+
+    const makeBtn = (y: number, label: string, fillHex: number, action: () => void) => {
+      const btn = this.add.container(0, y);
+      const bg = this.add.rectangle(0, 0, 290, 46, fillHex, 1).setRounded(10).setStrokeStyle(2.5, PALETTE.GOLD);
+      const txt = this.add.text(0, 1, label, {
+        fontFamily: 'SuperPixel, monospace',
+        fontSize: '12px',
+        color: '#f7ebd2'
+      }).setOrigin(0.5);
+      btn.add([bg, txt]);
+      btn.setSize(290, 46).setInteractive({ useHandCursor: true });
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => btn.setScale(1.05));
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => btn.setScale(1));
+      btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        AudioSystem.play('uiClick');
+        c.destroy();
+        this.pauseOverlay = undefined;
+        action();
+      });
+      return btn;
+    };
+
+    const retryBtn = makeBtn(22, 'RETRY STAGE', 0x1f7a5c, () => {
+      this.registry.set(REGISTRY.HEARTS, PHYSICS.MAX_HEARTS);
+      this.game.events.emit(EVENTS.REQUEST_RESTART);
+    });
+    const titleBtn = makeBtn(84, 'TITLE / CHAPTERS', 0xc83546, () => {
+      this.game.events.emit(EVENTS.REQUEST_TITLE);
+    });
+
+    c.add([dim, card, inner, hLeft, hRight, title, sub, retryBtn, titleBtn]);
     this.pauseOverlay = c;
   }
 
