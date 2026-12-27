@@ -107,7 +107,7 @@ export const LEVELS: Record<Exclude<ChapterId, 'day2'>, LevelData> = {
     worldWidth: 4400,
     worldHeight: 720,
     spawnX: 298,
-    spawnY: 564,
+    spawnY: 546,
     tileKey: 'tile_snow',
     hasLighting: true,
     goalX: 4120,

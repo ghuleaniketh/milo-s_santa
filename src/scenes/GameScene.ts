@@ -1190,8 +1190,8 @@ export class GameScene extends Phaser.Scene {
       this.game.events.emit(EVENTS.SHOW_GAME_OVER);
     } else if (fellInPit) {
       AudioSystem.play('hurt');
-      this.player.setPosition(this.spawnX, this.spawnY);
-      (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+      const pBody = this.player.body as Phaser.Physics.Arcade.Body;
+      pBody.reset(this.spawnX, this.spawnY - 12);
     }
   }
 
