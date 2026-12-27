@@ -167,7 +167,8 @@ export const LEVELS: Record<Exclude<ChapterId, 'day2'>, LevelData> = {
     props: [
       { key: 'cottage', x: 210, y: 535, scale: 1.08 },
       { key: 'pine_tree', x: 80, y: 536, scale: 0.92 },
-      { key: 'pine_tree', x: 465, y: 537, scale: 0.9 },
+      { key: 'signpost_pinepost', x: 425, y: 560, scale: 1.0 },
+      { key: 'pine_tree', x: 475, y: 537, scale: 0.9 },
       { key: 'cottage', x: 1945, y: 510, scale: 0.65 },
       { key: 'pine_tree', x: 1995, y: 484, scale: 0.95 },
       { key: 'pine_tree', x: 3010, y: 500, scale: 0.85 },
