@@ -21,8 +21,9 @@ const config: Phaser.Types.Core.GameConfig = {
   banner: false,
   disableContextMenu: true,
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+    mode: Phaser.Scale.NONE,
+    width: GAME_WIDTH,
+    height: GAME_HEIGHT
   },
   render: {
     pixelArt: true,
@@ -44,8 +45,12 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 
+const onResize = () => game.scale.refresh();
+window.addEventListener('resize', onResize);
+
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    window.removeEventListener('resize', onResize);
     game.destroy(true);
   });
 }
