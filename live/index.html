@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Postmark: South Pole — Live Stats</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      @font-face {
+        font-family: "SuperPixel";
+        src: url("../fonts/SuperPixel.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #0b162c 0%, #12284a 65%, #1c3d66 100%);
+        color: #f7ebd2;
+        font-family: Georgia, "Times New Roman", serif;
+        padding: 28px 18px 48px;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: rgba(16, 34, 56, 0.92);
+        border: 3px solid #ffcf70;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand img {
+        width: 52px;
+        height: 52px;
+        image-rendering: pixelated;
+      }
+      h1 {
+        font-family: "SuperPixel", Georgia, serif;
+        font-size: clamp(20px, 3vw, 28px);
+        color: #ffcf70;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+      }
+      .sub {
+        color: #b7d7f5;
+        font-size: 14px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 2px solid #ffcf70;
+        font: bold 13px Georgia, serif;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.12s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-play { background: #c83546; color: #f7ebd2; }
+      .btn-refresh { background: #18345a; color: #ffcf70; }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .card {
+        background: rgba(16, 34, 56, 0.9);
+        border: 2px solid rgba(255, 207, 112, 0.65);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      }
+      .card-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #b7d7f5;
+        margin-bottom: 8px;
+      }
+      .card-val {
+        font-family: "SuperPixel", monospace;
+        font-size: 30px;
+        color: #ffcf70;
+      }
+      .panel {
+        background: rgba(16, 34, 56, 0.92);
+        border: 2px solid #ffcf70;
+        border-radius: 14px;
+        padding: 22px 24px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .panel-title {
+        font-family: "SuperPixel", Georgia, serif;
+        font-size: 18px;
+        color: #ffcf70;
+      }
+      .status {
+        font-size: 13px;
+        color: #9ec5ea;
+      }
+      .level-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .lvl-row {
+        background: rgba(11, 22, 44, 0.65);
+        border: 1px solid rgba(255, 207, 112, 0.28);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .lvl-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .lvl-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: bold;
+        font-size: 15px;
+      }
+      .badge {
+        background: #c83546;
+        color: #f7ebd2;
+        border: 1px solid #ffcf70;
+        border-radius: 5px;
+        padding: 2px 7px;
+        font-size: 11px;
+        font-family: monospace;
+      }
+      .lvl-count {
+        font-family: monospace;
+        font-size: 15px;
+        font-weight: bold;
+        color: #ffcf70;
+      }
+      .bar-bg {
+        width: 100%;
+        height: 12px;
+        background: #0b162c;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 207, 112, 0.25);
+      }
+      .bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #c83546, #ffcf70);
+        border-radius: 999px;
+        transition: width 0.45s ease;
+      }
+      .footer {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 12px;
+        color: #8fb3d9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <div class="brand">
+          <img src="../assets/milo_idle.png" alt="Milo" />
+          <div>
+            <h1>POSTMARK: SOUTH POLE · LIVE</h1>
+            <div class="sub">Real-time player &amp; level completion statistics</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-refresh" id="refresh-btn" type="button">↻ Refresh</button>
+          <a class="btn btn-play" href="../">▶ Play Game</a>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">Unique Players</div>
+          <div class="card-val" id="val-unique">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Total Game Sessions</div>
+          <div class="card-val" id="val-plays">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Total Level Clears</div>
+          <div class="card-val" id="val-clears">—</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Black Santa Defeated</div>
+          <div class="card-val" id="val-boss">—</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">LEVELS CROSSED BY PLAYERS</div>
+          <div class="status" id="status-text">Loading live counters…</div>
+        </div>
+        <div class="level-list" id="level-list"></div>
+      </div>
+
+      <div class="footer">
+        Auto-refreshes every 15 seconds · Powered by Postmark: South Pole Live Telemetry
+      </div>
+    </div>
+
+    <script>
+      const NAMESPACE = 'postmark-south-pole-milo';
+      const LEVELS = [
+        { id: 'day4', code: 'V-01', title: 'Storm Over Pinepost' },
+        { id: 'day5', code: 'N-01', title: 'Road to the North Pole' },
+        { id: 'day3', code: 'N-02', title: 'North Pole Workshop' },
+        { id: 'day2', code: 'EQ-0', title: 'Flight to the South Pole' },
+        { id: 'castle1', code: 'S-C1', title: "Black Santa's Gate" },
+        { id: 'castle2', code: 'S-C2', title: 'Frozen Vault Hall' },
+        { id: 'day1', code: 'S-99', title: 'Throne Spire Showdown (Boss)' }
+      ];
+
+      async function getCount(key) {
+        try {
+          const res = await fetch(`https://abacus.jasoncameron.dev/get/${NAMESPACE}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+          if (!res.ok) return 0;
+          const data = await res.json();
+          return typeof data.value === 'number' ? data.value : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      async function loadStats() {
+        const statusEl = document.getElementById('status-text');
+        statusEl.textContent = 'Updating…';
+
+        const [uniquePlayers, plays, ...levelCounts] = await Promise.all([
+          getCount('unique_players'),
+          getCount('plays'),
+          ...LEVELS.map((l) => getCount(`level_${l.id}`))
+        ]);
+
+        const totalClears = levelCounts.reduce((a, b) => a + b, 0);
+        const bossClears = levelCounts[levelCounts.length - 1] || 0;
+
+        document.getElementById('val-unique').textContent = uniquePlayers.toLocaleString();
+        document.getElementById('val-plays').textContent = plays.toLocaleString();
+        document.getElementById('val-clears').textContent = totalClears.toLocaleString();
+        document.getElementById('val-boss').textContent = bossClears.toLocaleString();
+
+        const maxVal = Math.max(1, plays, ...levelCounts);
+        const list = document.getElementById('level-list');
+        list.innerHTML = '';
+
+        LEVELS.forEach((lvl, idx) => {
+          const count = levelCounts[idx] || 0;
+          const pct = Math.min(100, Math.round((count / maxVal) * 100));
+          const row = document.createElement('div');
+          row.className = 'lvl-row';
+          row.innerHTML = `
+            <div class="lvl-top">
+              <div class="lvl-name">
+                <span class="badge">${lvl.code}</span>
+                <span>${lvl.title}</span>
+              </div>
+              <div class="lvl-count">${count.toLocaleString()} clears</div>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width: ${pct}%"></div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        statusEl.textContent = `Updated at ${new Date().toLocaleTimeString()}`;
+      }
+
+      document.getElementById('refresh-btn').addEventListener('click', loadStats);
+      loadStats();
+      setInterval(loadStats, 15000);
+    </script>
+  </body>
+</html>
