@@ -1,4 +1,5 @@
 import { CHAPTERS, ChapterId } from '../config/constants';
+import { trackChapterCleared } from './Analytics';
 
 export interface SaveState {
   unlockedIndex: number;
@@ -70,8 +71,10 @@ class SaveManager {
   }
 
   completeChapter(id: ChapterId): void {
-    if (!this.state.completedChapters.includes(id)) {
+    const firstClear = !this.state.completedChapters.includes(id);
+    if (firstClear) {
       this.state.completedChapters.push(id);
+      trackChapterCleared(id);
     }
     const idx = CHAPTERS.findIndex((c) => c.id === id);
     if (idx >= 0 && idx + 1 > this.state.unlockedIndex) {

@@ -9,6 +9,7 @@ import { GameScene } from './scenes/GameScene';
 import { SleighScene } from './scenes/SleighScene';
 import { HudScene } from './scenes/HudScene';
 import { EndingScene } from './scenes/EndingScene';
+import { trackSessionStart } from './systems/Analytics';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -44,6 +45,7 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 const game = new Phaser.Game(config);
+trackSessionStart();
 
 const onResize = () => game.scale.refresh();
 window.addEventListener('resize', onResize);
