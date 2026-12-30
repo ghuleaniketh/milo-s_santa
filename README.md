@@ -22,7 +22,7 @@
   <img src="public/assets/ui_holly.png" height="18" alt="Holly" />
   <br />
   <img src="public/assets/ui_letter.png" height="16" alt="Letter" />
-  <strong>LIVE GAME:</strong> <a href="https://postmark-south-pole.pages.dev/">https://postmark-south-pole.pages.dev/</a>
+  <strong>LIVE GAME:</strong> <a href="https://milos-santa.pages.dev/">https://milos-santa.pages.dev/</a>
 </p>
 
 <p>
