@@ -1,14 +1,17 @@
 import { ChapterId } from '../config/constants';
 
-const API_BASE = (import.meta.env.VITE_STATS_API_URL || '').replace(/\/+$/, '');
+const NAMESPACE = 'postmark-south-pole-milo';
+const API_BASE = `https://abacus.jasoncameron.dev/hit/${NAMESPACE}`;
 
 function pingCounter(key: string): void {
   try {
     if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-    void fetch(`${API_BASE}/api/hit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key }),
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') return;
+
+    void fetch(`${API_BASE}/${encodeURIComponent(key)}`, {
+      method: 'GET',
+      mode: 'cors',
       keepalive: true
     }).catch(() => {
       // Ignore network/offline errors silently

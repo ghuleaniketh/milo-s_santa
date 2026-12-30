@@ -241,7 +241,7 @@
     </div>
 
     <script>
-      const API_BASE = (window.STATS_API_BASE || '').replace(/\/+$/, '');
+      const NAMESPACE = 'postmark-south-pole-milo';
       const LEVELS = [
         { id: 'day4', code: 'V-01', title: 'Storm Over Pinepost' },
         { id: 'day5', code: 'N-01', title: 'Road to the North Pole' },
@@ -252,56 +252,60 @@
         { id: 'day1', code: 'S-99', title: 'Throne Spire Showdown (Boss)' }
       ];
 
+      async function getCount(key) {
+        try {
+          const res = await fetch(`https://abacus.jasoncameron.dev/get/${NAMESPACE}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+          if (!res.ok) return 0;
+          const data = await res.json();
+          return typeof data.value === 'number' ? data.value : 0;
+        } catch {
+          return 0;
+        }
+      }
+
       async function loadStats() {
         const statusEl = document.getElementById('status-text');
-        statusEl.textContent = 'Updating from MongoDB…';
+        statusEl.textContent = 'Updating…';
 
-        try {
-          const res = await fetch(`${API_BASE}/api/stats`, { cache: 'no-store' });
-          const data = await res.json();
-          if (!res.ok || !data.ok) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
+        const [uniquePlayers, plays, ...levelCounts] = await Promise.all([
+          getCount('unique_players'),
+          getCount('plays'),
+          ...LEVELS.map((l) => getCount(`level_${l.id}`))
+        ]);
 
-          const uniquePlayers = data.unique_players || 0;
-          const plays = data.plays || 0;
-          const levelCounts = LEVELS.map((l) => (data.levels && data.levels[l.id]) || 0);
-          const totalClears = levelCounts.reduce((a, b) => a + b, 0);
-          const bossClears = levelCounts[levelCounts.length - 1] || 0;
+        const totalClears = levelCounts.reduce((a, b) => a + b, 0);
+        const bossClears = levelCounts[levelCounts.length - 1] || 0;
 
-          document.getElementById('val-unique').textContent = uniquePlayers.toLocaleString();
-          document.getElementById('val-plays').textContent = plays.toLocaleString();
-          document.getElementById('val-clears').textContent = totalClears.toLocaleString();
-          document.getElementById('val-boss').textContent = bossClears.toLocaleString();
+        document.getElementById('val-unique').textContent = uniquePlayers.toLocaleString();
+        document.getElementById('val-plays').textContent = plays.toLocaleString();
+        document.getElementById('val-clears').textContent = totalClears.toLocaleString();
+        document.getElementById('val-boss').textContent = bossClears.toLocaleString();
 
-          const maxVal = Math.max(1, plays, ...levelCounts);
-          const list = document.getElementById('level-list');
-          list.innerHTML = '';
+        const maxVal = Math.max(1, plays, ...levelCounts);
+        const list = document.getElementById('level-list');
+        list.innerHTML = '';
 
-          LEVELS.forEach((lvl, idx) => {
-            const count = levelCounts[idx] || 0;
-            const pct = Math.min(100, Math.round((count / maxVal) * 100));
-            const row = document.createElement('div');
-            row.className = 'lvl-row';
-            row.innerHTML = `
-              <div class="lvl-top">
-                <div class="lvl-name">
-                  <span class="badge">${lvl.code}</span>
-                  <span>${lvl.title}</span>
-                </div>
-                <div class="lvl-count">${count.toLocaleString()} clears</div>
+        LEVELS.forEach((lvl, idx) => {
+          const count = levelCounts[idx] || 0;
+          const pct = Math.min(100, Math.round((count / maxVal) * 100));
+          const row = document.createElement('div');
+          row.className = 'lvl-row';
+          row.innerHTML = `
+            <div class="lvl-top">
+              <div class="lvl-name">
+                <span class="badge">${lvl.code}</span>
+                <span>${lvl.title}</span>
               </div>
-              <div class="bar-bg">
-                <div class="bar-fill" style="width: ${pct}%"></div>
-              </div>
-            `;
-            list.appendChild(row);
-          });
+              <div class="lvl-count">${count.toLocaleString()} clears</div>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width: ${pct}%"></div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
 
-          statusEl.textContent = `MongoDB synced at ${new Date().toLocaleTimeString()}`;
-        } catch (err) {
-          statusEl.textContent = `Waiting for MongoDB API (${err.message})`;
-        }
+        statusEl.textContent = `Updated at ${new Date().toLocaleTimeString()}`;
       }
 
       document.getElementById('refresh-btn').addEventListener('click', loadStats);
