@@ -22,7 +22,11 @@
   <img src="public/assets/ui_holly.png" height="18" alt="Holly" />
   <br />
   <img src="public/assets/ui_letter.png" height="16" alt="Letter" />
-  <strong>LIVE GAME:</strong> <a href="https://ghuleaniketh.github.io/milo-s_santa/">https://ghuleaniketh.github.io/milo-s_santa/</a>
+  <strong>LIVE GAME:</strong> <a href="https://postmark-south-pole.pages.dev/">https://postmark-south-pole.pages.dev/</a>
+</p>
+
+<p>
+  <img src="docs/poster.png" width="460" alt="Milo's_Santa — Postmark: South Pole Poster" />
 </p>
 
 </div>
@@ -45,6 +49,15 @@
    Milo breaches the *Outer Shadow Gate* and *Frozen Vault Hall*, then faces **Black Santa** inside the multi-tier *Throne Spire*, deflecting dark coal orbs with his Wax Seal until Black Santa shatters into snowflakes (*"NOOOO!! Milo… I will be back!!"*).
 7. <img src="public/assets/gift_box.png" height="20" alt="Gift Box" /> ***Christmas Morning* (`EndingScene`)**
    Everything slowly fades to pure white light as **Santa** thanks Milo. Milo slowly blinks awake in his sunlit bedroom realizing it was a dream — then walks to his Christmas tree, opens a glowing crimson gift box, and reads Santa’s thank-you letter (*"To Dear Milo… From Your Lovely Santa, Always be happy, Milo!"*).
+
+---
+
+## <img src="public/assets/sleigh.png" width="24" alt="Trailer" /> Official Story &amp; Gameplay Trailer
+
+<div align="center">
+  <video src="docs/trailer_demo.mp4" controls width="780"></video>
+  <p><a href="docs/trailer_demo.mp4">Watch / Download Trailer Video (MP4)</a></p>
+</div>
 
 ---
 
@@ -88,6 +101,8 @@ game/
 ├── docs/
 │   ├── GAME_DESIGN.md             # Story arc, mechanics & 15-letter design doc
 │   ├── ARCHITECTURE.md            # Scene flow & Phaser 4 engineering notes
+│   ├── poster.png                 # Theatrical pixel-art game poster
+│   ├── trailer_demo.mp4           # Multi-voice Story + Gameplay trailer video
 │   └── screenshots/               # Desktop & mobile gameplay captures
 ├── public/
 │   ├── assets/                    # 70+ 8-bit pixel-art PNG sprites, backdrops & UI icons
